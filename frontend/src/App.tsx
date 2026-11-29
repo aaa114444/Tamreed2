@@ -29,6 +29,8 @@ import MyBookingsPage from "./pages/MyBookingsPage";
 import ServiceDetailsPage from "./pages/ServiceDetailsPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AboutPage from "./pages/AboutPage";
+import ArticlesPage from "./pages/ArticlesPage";
+import ArticleDetailsPage from "./pages/ArticleDetailsPage";
 
 function HomePage() {
   return (
@@ -61,38 +63,52 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = isArabic ? "ar" : "en";
     document.documentElement.dir = isArabic ? "rtl" : "ltr";
-    localStorage.setItem("tamreed-language", isArabic ? "ar" : "en");
+    localStorage.setItem(
+      "tamreed-language",
+      isArabic ? "ar" : "en"
+    );
   }, [isArabic]);
 
   return (
     <>
       <SeoManager />
-      <>
+
       <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/about" element={<AboutPage />} />
-      <Route path="/services/:id" element={<><ServiceDetailsPage /><FloatingContactButtons /></>} />
-      <Route path="/login" element={<AuthPage mode="login" />} />
-      <Route path="/register" element={<AuthPage mode="register" />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/about" element={<AboutPage />} />
 
-      <Route element={<ProtectedRoute />}>
-        <Route path="/booking" element={<BookingPage />} />
-        <Route path="/my-bookings" element={<MyBookingsPage />} />
-      </Route>
+        <Route path="/articles" element={<ArticlesPage />} />
+        <Route
+          path="/articles/:slug"
+          element={<ArticleDetailsPage />}
+        />
 
-      <Route element={<AdminRoute />}>
-        <Route path="/admin" element={<AdminDashboardPage />} />
-      </Route>
+        <Route
+          path="/services/:id"
+          element={
+            <>
+              <ServiceDetailsPage />
+              <FloatingContactButtons />
+            </>
+          }
+        />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-    </>
+        <Route path="/login" element={<AuthPage mode="login" />} />
+        <Route path="/register" element={<AuthPage mode="register" />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/booking" element={<BookingPage />} />
+          <Route path="/my-bookings" element={<MyBookingsPage />} />
+        </Route>
+
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminDashboardPage />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </>
   );
 }
 
 export default App;
-
-
-
-

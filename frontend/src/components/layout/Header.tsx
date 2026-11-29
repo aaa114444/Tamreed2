@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -59,6 +59,7 @@ export default function Header() {
           <a href="/#home" onClick={closeMenu}>{t("nav.home")}</a>
           <a href="/#services" onClick={closeMenu}>{t("nav.services")}</a>
           <Link to="/about" onClick={closeMenu}>{t("nav.about")}</Link>
+          <Link to="/articles" onClick={closeMenu}>{isArabic ? "المقالات" : "Articles"}</Link>
           <a href="/#contact" onClick={closeMenu}>{t("nav.contact")}</a>
 
           {isAuthenticated ? (
@@ -161,4 +162,3 @@ export default function Header() {
     </header>
   );
 }
-

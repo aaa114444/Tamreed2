@@ -8,6 +8,7 @@ export default function SeoManager() {
 
   useEffect(() => {
     const isArabic = i18n.language === "ar";
+
     const privateRoutes = [
       "/login",
       "/register",
@@ -21,27 +22,37 @@ export default function SeoManager() {
     );
 
     const isService = pathname.startsWith("/services/");
+    const isArticleDetail = pathname.startsWith("/articles/");
 
-    if (isService) return;
+    // These detail pages manage their own dynamic SEO metadata.
+    if (isService || isArticleDetail) return;
 
     let title = isArabic
-      ? "تمريد | رعاية صحية منزلية"
+      ? "تمريض | رعاية صحية منزلية"
       : "Tamreed | Professional Home Healthcare";
 
     let description = isArabic
-      ? "تمريد تقدم خدمات الرعاية الصحية المنزلية باهتمام واحترافية، لتصلك الرعاية حتى باب بيتك."
+      ? "تمريض تقدم خدمات الرعاية الصحية المنزلية باهتمام واحترافية، لتصلك الرعاية حتى باب بيتك."
       : "Tamreed brings compassionate, professional home healthcare services directly to your doorstep. Discover home nursing, physiotherapy, and personalized care.";
 
-    if (pathname === "/login") {
-      title = isArabic ? "تسجيل الدخول | تمريد" : "Login | Tamreed";
+    if (pathname === "/articles") {
+      title = isArabic
+        ? "المقالات والنصائح الصحية | تمريض"
+        : "Health Articles & Insights | Tamreed";
+
+      description = isArabic
+        ? "اكتشف مقالات ونصائح صحية موثوقة حول الرعاية المنزلية والصحة والعافية من تمريض."
+        : "Explore helpful health articles, expert insights, and practical advice about home healthcare, wellness, and patient care.";
+    } else if (pathname === "/login") {
+      title = isArabic ? "تسجيل الدخول | تمريض" : "Login | Tamreed";
     } else if (pathname === "/register") {
-      title = isArabic ? "إنشاء حساب | تمريد" : "Create Account | Tamreed";
+      title = isArabic ? "إنشاء حساب | تمريض" : "Create Account | Tamreed";
     } else if (pathname === "/booking") {
-      title = isArabic ? "حجز خدمة | تمريد" : "Book a Service | Tamreed";
+      title = isArabic ? "حجز خدمة | تمريض" : "Book a Service | Tamreed";
     } else if (pathname === "/my-bookings") {
-      title = isArabic ? "حجوزاتي | تمريد" : "My Bookings | Tamreed";
+      title = isArabic ? "حجوزاتي | تمريض" : "My Bookings | Tamreed";
     } else if (pathname === "/admin") {
-      title = isArabic ? "لوحة الإدارة | تمريد" : "Admin Dashboard | Tamreed";
+      title = isArabic ? "لوحة الإدارة | تمريض" : "Admin Dashboard | Tamreed";
     }
 
     document.title = title;

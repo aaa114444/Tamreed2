@@ -1,4 +1,4 @@
-﻿import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { HeartPulse, ArrowUpRight, ArrowUpLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -35,6 +35,7 @@ export default function Footer() {
             <Link to="/#home">{t("nav.home")}</Link>
             <Link to="/#services">{t("nav.services")}</Link>
             <Link to="/about">{t("nav.about")}</Link>
+            <Link to="/articles">{isArabic ? "المقالات" : "Articles"}</Link>
             <Link to="/#process">{t("process.title")}</Link>
             <Link to="/#contact">{t("nav.contact")}</Link>
           </div>
@@ -72,6 +73,3 @@ export default function Footer() {
     </footer>
   );
 }
-
-
-
