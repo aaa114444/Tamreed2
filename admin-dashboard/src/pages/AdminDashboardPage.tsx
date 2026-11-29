@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -25,6 +25,7 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import ArticlesManagement from "../components/admin/ArticlesManagement";
+import SEOPerformance from "../components/admin/SEOPerformance";
 import {
   getAllBookings,
   updateBookingStatus,
@@ -51,7 +52,7 @@ import type {
   CallbackRequestStatus,
 } from "../types/callbackRequest";
 
-type DashboardTab = "overview" | "bookings" | "services" | "customers" | "callbackRequests" | "articles";
+type DashboardTab = "overview" | "bookings" | "services" | "customers" | "callbackRequests" | "articles" | "seo";
 type BookingFilter = "all" | "pending" | "confirmed" | "inprogress" | "completed" | "cancelled";
 function createEmptyServiceForm(): SaveServiceRequest {
   return {
@@ -104,6 +105,7 @@ const translations = {
     customers: "Customers",
     callbackRequests: "Callback Requests",
     articles: "Articles",
+    seoPerformance: "SEO & Performance",
     manageArticles: "Manage articles",
     manageCallbackRequests: "Manage callback requests",
     noCallbackRequests: "No callback requests found.",
@@ -196,6 +198,7 @@ const translations = {
     customers: "العملاء",
     callbackRequests: "\u0637\u0644\u0628\u0627\u062a \u0645\u0639\u0627\u0648\u062f\u0629 \u0627\u0644\u0627\u062a\u0635\u0627\u0644",
     articles: "\u0627\u0644\u0645\u0642\u0627\u0644\u0627\u062a",
+    seoPerformance: "SEO \u0648\u0627\u0644\u0623\u062f\u0627\u0621",
     manageArticles: "\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0645\u0642\u0627\u0644\u0627\u062a",
     manageCallbackRequests: "\u0625\u062f\u0627\u0631\u0629 \u0637\u0644\u0628\u0627\u062a \u0645\u0639\u0627\u0648\u062f\u0629 \u0627\u0644\u0627\u062a\u0635\u0627\u0644",
     noCallbackRequests: "\u0644\u0627 \u062a\u0648\u062c\u062f \u0637\u0644\u0628\u0627\u062a \u0645\u0639\u0627\u0648\u062f\u0629 \u0627\u062a\u0635\u0627\u0644.",
@@ -417,7 +420,7 @@ export default function AdminDashboardPage() {
 
   function serviceName(id: string) {
     return services.find((service) => service.id === id)?.name ??
-      (isArabic ? "Ã˜Â®Ã˜Â¯Ã™â€¦Ã˜Â© Ã˜ÂºÃ™Å Ã˜Â± Ã™â€¦Ã˜Â¹Ã˜Â±Ã™Ë†Ã™ÂÃ˜Â©" : "Unknown service");
+      (isArabic ? "خدمة غير معروفة" : "Unknown service");
   }
 
   function dateLabel(value: string) {
@@ -707,6 +710,9 @@ export default function AdminDashboardPage() {
           <button className={activeTab === "articles" ? "active" : ""} onClick={() => setActiveTab("articles")}>
             <BookOpen size={18} /> {t.articles}
           </button>
+          <button className={activeTab === "seo" ? "active" : ""} onClick={() => setActiveTab("seo")}>
+            <Activity size={18} /> {t.seoPerformance}
+          </button>
         </nav>
 
         <div className="admin-sidebar-bottom">
@@ -719,7 +725,7 @@ export default function AdminDashboardPage() {
         <header className="admin-topbar">
           <div>
             <span className="admin-eyebrow">CARE PLUS / ADMIN</span>
-            <h1>{activeTab === "overview" ? t.overview : activeTab === "bookings" ? t.manageBookings : activeTab === "services" ? t.serviceManagement : activeTab === "customers" ? t.manageCustomers : activeTab === "callbackRequests" ? t.manageCallbackRequests : t.manageArticles}</h1>
+            <h1>{activeTab === "overview" ? t.overview : activeTab === "bookings" ? t.manageBookings : activeTab === "services" ? t.serviceManagement : activeTab === "customers" ? t.manageCustomers : activeTab === "callbackRequests" ? t.manageCallbackRequests : activeTab === "articles" ? t.manageArticles : t.seoPerformance}</h1>
             <p>{t.subtitle}</p>
           </div>
 
@@ -844,7 +850,7 @@ export default function AdminDashboardPage() {
                           <div><CalendarDays size={16} /><span>{dateLabel(booking.scheduledAtUtc)}</span></div>
                           <div><MapPin size={16} /><span>{[booking.street, booking.buildingNumber, booking.apartmentNumber, booking.district, booking.city].filter(Boolean).join(", ")}</span></div>
                           <div><span className="admin-info-label">{t.customer}</span><span className="admin-customer-id">{booking.customerId}</span></div>
-                          {booking.notes && <div className="admin-booking-notes"><span className="admin-info-label">{isArabic ? "Ã™â€¦Ã™â€žÃ˜Â§Ã˜Â­Ã˜Â¸Ã˜Â§Ã˜Âª" : "Notes"}</span><p>{booking.notes}</p></div>}
+                          {booking.notes && <div className="admin-booking-notes"><span className="admin-info-label">{isArabic ? "ملاحظات" : "Notes"}</span><p>{booking.notes}</p></div>}
                         </div>
                         <div className="admin-booking-actions">{bookingActions(booking)}</div>
                       </article>
@@ -1195,6 +1201,7 @@ export default function AdminDashboardPage() {
               </section>
             )}
             {activeTab === "articles" && <ArticlesManagement />}
+            {activeTab === "seo" && <SEOPerformance isArabic={isArabic} />}
 
             {activeTab === "callbackRequests" && (
               <section className="admin-content">
@@ -1320,6 +1327,10 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+
+
+
 
 
 
