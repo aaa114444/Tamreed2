@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+﻿import { useRef, useState } from "react";
 import {
   Activity,
   AlertCircle,
@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 
 type Strategy = "mobile" | "desktop";
+
+const PAGESPEED_CACHE_DURATION = 24 * 60 * 60 * 1000;
+const PAGESPEED_CACHE_PREFIX = "tamreed-pagespeed-cache:";
 
 interface LighthouseAudit {
   id?: string;
@@ -142,12 +145,16 @@ export default function SEOPerformance({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<PageSpeedResult | null>(null);
+  const requestInProgress = useRef(false);
 
   const analyze = async () => {
+    if (requestInProgress.current) return;
+
     let parsedUrl: URL;
 
     try {
       parsedUrl = new URL(url.trim());
+
       if (!["http:", "https:"].includes(parsedUrl.protocol)) {
         throw new Error("Invalid protocol");
       }
@@ -160,11 +167,40 @@ export default function SEOPerformance({
       return;
     }
 
+    const cacheKey =
+      PAGESPEED_CACHE_PREFIX +
+      encodeURIComponent(`${parsedUrl.toString()}|${strategy}`);
+
+    requestInProgress.current = true;
     setLoading(true);
     setError("");
-    setResult(null);
 
     try {
+      // Reuse a successful report for 24 hours.
+      try {
+        const cachedValue = localStorage.getItem(cacheKey);
+
+        if (cachedValue) {
+          const cached = JSON.parse(cachedValue) as {
+            timestamp?: number;
+            result?: PageSpeedResult;
+          };
+
+          if (
+            typeof cached.timestamp === "number" &&
+            Date.now() - cached.timestamp < PAGESPEED_CACHE_DURATION &&
+            cached.result?.lighthouseResult?.categories
+          ) {
+            setResult(cached.result);
+            return;
+          }
+
+          localStorage.removeItem(cacheKey);
+        }
+      } catch {
+        // Continue with a fresh request if browser storage is unavailable.
+      }
+
       const endpoint = new URL(
         "https://www.googleapis.com/pagespeedonline/v5/runPagespeed"
       );
@@ -178,6 +214,7 @@ export default function SEOPerformance({
 
       if (!response.ok) {
         const details = await response.json().catch(() => null);
+
         throw new Error(
           details?.error?.message ||
             `PageSpeed API returned HTTP ${response.status}`
@@ -191,15 +228,37 @@ export default function SEOPerformance({
       }
 
       setResult(data);
+
+      // Cache successful reports only.
+      try {
+        localStorage.setItem(
+          cacheKey,
+          JSON.stringify({
+            timestamp: Date.now(),
+            result: data,
+          })
+        );
+      } catch {
+        // A storage failure must not invalidate a successful report.
+      }
     } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "";
+
+      const quotaExceeded = /quota|daily limit|rate limit/i.test(message);
+
       setError(
-        err instanceof Error
-          ? err.message
-          : isArabic
-            ? "تعذر تحليل الموقع. حاول مرة أخرى."
-            : "Unable to analyze the website. Please try again."
+        quotaExceeded
+          ? isArabic
+            ? "تم تجاوز الحصة اليومية لواجهة Google PageSpeed. يمكنك استخدام تقرير محفوظ أو المحاولة بعد تجديد الحصة."
+            : "Google PageSpeed's daily API quota has been exceeded. You can use a cached report or try again after the quota resets."
+          : message ||
+            (isArabic
+              ? "تعذر تحليل الموقع. حاول مرة أخرى."
+              : "Unable to analyze the website. Please try again.")
       );
     } finally {
+      requestInProgress.current = false;
       setLoading(false);
     }
   };
@@ -594,3 +653,4 @@ export default function SEOPerformance({
     </div>
   );
 }
+
