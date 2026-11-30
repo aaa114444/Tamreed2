@@ -8050,3 +8050,25 @@ a:focus-visible {
     transition: none;
   }
 }
+
+/* Uploaded service image on the public service details page */
+.service-detail-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(78%, 360px);
+  height: clamp(160px, 24vw, 230px);
+  object-fit: cover;
+  border: 3px solid #ffffff55;
+  border-radius: 30px;
+  box-shadow: 0 25px 70px #082e2640;
+  transform: rotate(-3deg);
+}
+
+@media (max-width: 600px) {
+  .service-detail-image {
+    width: min(82%, 310px);
+    height: 175px;
+    border-radius: 23px;
+  }
+}
