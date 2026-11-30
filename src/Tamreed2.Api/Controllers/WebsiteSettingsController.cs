@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Tamreed2.Application.WebsiteSettings.Commands.UpdateWebsiteSettings;
@@ -47,7 +47,8 @@ public class WebsiteSettingsController : ControllerBase
                 request.InstagramUrl,
                 request.TikTokUrl,
                 request.YouTubeUrl,
-                request.LinkedInUrl),
+                request.LinkedInUrl,
+                request.HomeHeroImageUrl),
             cancellationToken);
 
         return Ok(new

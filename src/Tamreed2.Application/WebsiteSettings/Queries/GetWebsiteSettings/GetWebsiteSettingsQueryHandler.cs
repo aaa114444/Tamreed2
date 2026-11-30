@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Tamreed2.Application.Common.Interfaces;
 using Tamreed2.Contracts.WebsiteSettings;
 
@@ -27,6 +27,7 @@ public sealed class GetWebsiteSettingsQueryHandler
             settings?.InstagramUrl ?? string.Empty,
             settings?.TikTokUrl ?? string.Empty,
             settings?.YouTubeUrl ?? string.Empty,
-            settings?.LinkedInUrl ?? string.Empty);
+            settings?.LinkedInUrl ?? string.Empty,
+            settings?.HomeHeroImageUrl);
     }
 }

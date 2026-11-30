@@ -7,6 +7,7 @@ export interface CreateBookingRequest {
   buildingNumber: string;
   apartmentNumber: string | null;
   notes: string | null;
+  phoneNumber: string;
 }
 
 export interface CreateBookingResponse {

@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+import { resolveApiUrl } from "../services/apiClient";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
@@ -125,7 +126,7 @@ export default function ArticleDetailsPage() {
       `${window.location.origin}/articles/${encodeURIComponent(article.slug)}`;
 
     const imageUrl = article.coverImageUrl
-      ? new URL(article.coverImageUrl, window.location.origin).href
+      ? resolveApiUrl(article.coverImageUrl)
       : `${window.location.origin}/care-plus-logo.png`;
 
     document.title = title;
@@ -195,12 +196,12 @@ export default function ArticleDetailsPage() {
         <div className="container article-details-container">
           <Link to="/articles" className="article-back-link">
             {backArrow}
-            {isArabic ? "العودة إلى المقالات" : "Back to articles"}
+            {isArabic ? "?????? ??? ????????" : "Back to articles"}
           </Link>
 
           {loading && (
             <div className="articles-state">
-              {isArabic ? "جاري تحميل المقال..." : "Loading article..."}
+              {isArabic ? "???? ????? ??????..." : "Loading article..."}
             </div>
           )}
 
@@ -208,15 +209,15 @@ export default function ArticleDetailsPage() {
             <div className="articles-state">
               <BookOpen size={38} />
               <h1>
-                {isArabic ? "المقال غير موجود" : "Article not found"}
+                {isArabic ? "?????? ??? ?????" : "Article not found"}
               </h1>
               <p>
                 {isArabic
-                  ? "قد يكون المقال غير منشور أو لم يعد متاحاً."
+                  ? "?? ???? ?????? ??? ????? ?? ?? ??? ??????."
                   : "This article may be unpublished or is no longer available."}
               </p>
               <Link to="/articles" className="button button-dark">
-                {isArabic ? "عرض جميع المقالات" : "Browse articles"}
+                {isArabic ? "??? ???? ????????" : "Browse articles"}
               </Link>
             </div>
           )}
@@ -225,16 +226,16 @@ export default function ArticleDetailsPage() {
             <div className="articles-state articles-error">
               <h1>
                 {isArabic
-                  ? "تعذر تحميل المقال"
+                  ? "???? ????? ??????"
                   : "Unable to load this article"}
               </h1>
               <p>
                 {isArabic
-                  ? "يرجى المحاولة مرة أخرى لاحقاً."
+                  ? "???? ???????? ??? ???? ??????."
                   : "Please try again later."}
               </p>
               <Link to="/articles" className="button button-dark">
-                {isArabic ? "العودة إلى المقالات" : "Back to articles"}
+                {isArabic ? "?????? ??? ????????" : "Back to articles"}
               </Link>
             </div>
           )}
@@ -245,7 +246,7 @@ export default function ArticleDetailsPage() {
                 <span className="articles-eyebrow">
                   <BookOpen size={16} />
                   {isArabic
-                    ? "مكتبة كير بلس الصحية"
+                    ? "????? ??? ??? ??????"
                     : "CARE PLUS HEALTH LIBRARY"}
                 </span>
 
@@ -269,7 +270,7 @@ export default function ArticleDetailsPage() {
 
               {article.coverImageUrl && (
                 <div className="article-detail-cover">
-                  <img src={article.coverImageUrl} alt={title} />
+                  <img src={resolveApiUrl(article.coverImageUrl)} alt={title} />
 
                   <span className="article-image-watermark">
                     <img src="/care-plus-logo.png" alt="Care Plus" />
@@ -287,7 +288,7 @@ export default function ArticleDetailsPage() {
                 <Link to="/articles" className="article-read-more">
                   {backArrow}
                   {isArabic
-                    ? "المزيد من المقالات"
+                    ? "?????? ?? ????????"
                     : "Explore more articles"}
                 </Link>
               </div>

@@ -1,4 +1,4 @@
-﻿using Tamreed2.Domain.Common.Exceptions;
+using Tamreed2.Domain.Common.Exceptions;
 using Tamreed2.Domain.Common.Models;
 
 namespace Tamreed2.Domain.WebsiteSettings;
@@ -12,6 +12,7 @@ public sealed class WebsiteSettings : AggregateRoot
     public string TikTokUrl { get; private set; } = string.Empty;
     public string YouTubeUrl { get; private set; } = string.Empty;
     public string LinkedInUrl { get; private set; } = string.Empty;
+    public string? HomeHeroImageUrl { get; private set; }
 
     private WebsiteSettings() { }
 
@@ -22,7 +23,8 @@ public sealed class WebsiteSettings : AggregateRoot
         string? instagramUrl = null,
         string? tikTokUrl = null,
         string? youTubeUrl = null,
-        string? linkedInUrl = null)
+        string? linkedInUrl = null,
+        string? homeHeroImageUrl = null)
     {
         var settings = new WebsiteSettings();
         settings.Update(
@@ -32,7 +34,8 @@ public sealed class WebsiteSettings : AggregateRoot
             instagramUrl,
             tikTokUrl,
             youTubeUrl,
-            linkedInUrl);
+            linkedInUrl,
+            homeHeroImageUrl);
 
         return settings;
     }
@@ -44,7 +47,8 @@ public sealed class WebsiteSettings : AggregateRoot
         string? instagramUrl,
         string? tikTokUrl,
         string? youTubeUrl,
-        string? linkedInUrl)
+        string? linkedInUrl,
+        string? homeHeroImageUrl = null)
     {
         PhoneNumber = Normalize(phoneNumber, 30, "Phone number");
         WhatsAppNumber = Normalize(whatsAppNumber, 30, "WhatsApp number");
@@ -53,6 +57,8 @@ public sealed class WebsiteSettings : AggregateRoot
         TikTokUrl = Normalize(tikTokUrl, 500, "TikTok URL");
         YouTubeUrl = Normalize(youTubeUrl, 500, "YouTube URL");
         LinkedInUrl = Normalize(linkedInUrl, 500, "LinkedIn URL");
+        if (homeHeroImageUrl is not null)
+            HomeHeroImageUrl = Normalize(homeHeroImageUrl, 1000, "Homepage hero image URL");
     }
 
     private static string Normalize(string? value, int maxLength, string field)

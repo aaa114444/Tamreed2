@@ -1,4 +1,4 @@
-﻿using Tamreed2.Domain.Bookings.Events;
+using Tamreed2.Domain.Bookings.Events;
 using Tamreed2.Domain.Bookings.ValueObjects;
 using Tamreed2.Domain.Common.Exceptions;
 using Tamreed2.Domain.Common.Models;
@@ -11,6 +11,7 @@ public sealed class Booking : AggregateRoot
     public Guid ServiceId { get; private set; }
     public DateTimeOffset ScheduledAtUtc { get; private set; }
     public Address Address { get; private set; } = null!;
+    public string PhoneNumber { get; private set; } = string.Empty;
     public string? Notes { get; private set; }
     public BookingStatus Status { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
@@ -24,6 +25,7 @@ public sealed class Booking : AggregateRoot
         Guid serviceId,
         DateTimeOffset scheduledAtUtc,
         Address address,
+        string phoneNumber,
         string? notes)
     {
         if (customerId == Guid.Empty)
@@ -40,10 +42,17 @@ public sealed class Booking : AggregateRoot
 
         ArgumentNullException.ThrowIfNull(address);
 
+        if (string.IsNullOrWhiteSpace(phoneNumber))
+            throw new DomainException("Phone number is required.");
+
+        if (phoneNumber.Trim().Length > 30)
+            throw new DomainException("Phone number cannot exceed 30 characters.");
+
         CustomerId = customerId;
         ServiceId = serviceId;
         ScheduledAtUtc = scheduledAtUtc;
         Address = address;
+        PhoneNumber = phoneNumber.Trim();
 
         Notes = string.IsNullOrWhiteSpace(notes)
             ? null
@@ -58,6 +67,7 @@ public sealed class Booking : AggregateRoot
         Guid serviceId,
         DateTimeOffset scheduledAtUtc,
         Address address,
+        string phoneNumber,
         string? notes = null)
     {
         var booking = new Booking(
@@ -65,6 +75,7 @@ public sealed class Booking : AggregateRoot
             serviceId,
             scheduledAtUtc,
             address,
+            phoneNumber,
             notes);
 
         booking.AddDomainEvent(

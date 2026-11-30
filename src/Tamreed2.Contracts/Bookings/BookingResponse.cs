@@ -1,4 +1,4 @@
-﻿namespace Tamreed2.Contracts.Bookings;
+namespace Tamreed2.Contracts.Bookings;
 
 public sealed record BookingResponse(
     Guid Id,
@@ -8,6 +8,7 @@ public sealed record BookingResponse(
     string City,
     string District,
     string Street,
+    string PhoneNumber,
     string BuildingNumber,
     string? ApartmentNumber,
     string? Notes,

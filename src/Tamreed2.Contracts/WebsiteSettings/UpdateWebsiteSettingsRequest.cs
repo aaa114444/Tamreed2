@@ -1,4 +1,4 @@
-﻿namespace Tamreed2.Contracts.WebsiteSettings;
+namespace Tamreed2.Contracts.WebsiteSettings;
 
 public sealed record UpdateWebsiteSettingsRequest(
     string PhoneNumber,
@@ -7,5 +7,6 @@ public sealed record UpdateWebsiteSettingsRequest(
     string InstagramUrl,
     string TikTokUrl,
     string YouTubeUrl,
-    string LinkedInUrl
+    string LinkedInUrl,
+    string? HomeHeroImageUrl = null
 );

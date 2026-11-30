@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 
 namespace Tamreed2.Application.WebsiteSettings.Commands.UpdateWebsiteSettings;
 
@@ -9,5 +9,6 @@ public sealed record UpdateWebsiteSettingsCommand(
     string InstagramUrl,
     string TikTokUrl,
     string YouTubeUrl,
-    string LinkedInUrl
+    string LinkedInUrl,
+    string? HomeHeroImageUrl = null
 ) : IRequest<Guid>;

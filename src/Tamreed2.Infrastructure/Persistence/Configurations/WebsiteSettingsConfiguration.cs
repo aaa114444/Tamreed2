@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Tamreed2.Domain.WebsiteSettings;
 
@@ -40,5 +40,8 @@ public sealed class WebsiteSettingsConfiguration
         builder.Property(settings => settings.LinkedInUrl)
             .HasMaxLength(500)
             .IsRequired();
+        builder.Property(settings => settings.HomeHeroImageUrl)
+            .HasMaxLength(1000)
+            .IsRequired(false);
     }
 }

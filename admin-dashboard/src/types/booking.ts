@@ -4,6 +4,7 @@ export interface CreateBookingRequest {
   city: string;
   district: string;
   street: string;
+  phoneNumber: string;
   buildingNumber: string;
   apartmentNumber: string | null;
   notes: string | null;
@@ -22,6 +23,7 @@ export interface BookingResponse {
   city: string;
   district: string;
   street: string;
+  phoneNumber: string;
   buildingNumber: string;
   apartmentNumber: string | null;
   notes: string | null;

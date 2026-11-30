@@ -1,5 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   FileText,
@@ -20,7 +19,9 @@ import {
   publishArticle,
   unpublishArticle,
   updateArticle,
+  uploadArticleCoverImage,
 } from "../../services/articleService";
+import { resolveApiUrl } from "../../services/apiClient";
 import type {
   ArticleResponse,
   SaveArticleRequest,
@@ -70,11 +71,11 @@ function analyzeSeo(
   const images = content.match(/!\[([^\]]*)\]\([^)]+\)/g) || [];
   const checks = [
     {
-      label: "SEO title length (50�60 characters)",
+      label: "SEO title length (50?60 characters)",
       passed: seoTitle.length >= 50 && seoTitle.length <= 60,
     },
     {
-      label: "Meta description length (120�160 characters)",
+      label: "Meta description length (120?160 characters)",
       passed: description.length >= 120 && description.length <= 160,
     },
     {
@@ -108,7 +109,7 @@ function analyzeSeo(
       passed: /^##\s+.+$/m.test(content),
     },
     {
-      label: "Cover image URL is provided",
+      label: "Cover image is uploaded",
       passed: !!form.coverImageUrl?.trim(),
     },
     {
@@ -156,8 +157,8 @@ function getSeoRecommendation(label: string): string {
   if (label === "Content includes an H2 heading") {
     return "Add at least one section heading using ##.";
   }
-  if (label === "Cover image URL is provided") {
-    return "Add a cover image URL to make the article more engaging.";
+  if (label === "Cover image is uploaded") {
+    return "Upload a cover image to make the article more engaging.";
   }
   if (label === "Images in Markdown have alt text") {
     return "Add descriptive alt text to every Markdown image.";
@@ -171,6 +172,7 @@ export default function ArticlesManagement() {
   const [articles, setArticles] = useState<ArticleResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
@@ -432,179 +434,71 @@ export default function ArticlesManagement() {
               </p>
             </div>
             <div>
-              <label className={labelClass}>Cover image URL</label>
+              <label className={labelClass}>Cover image</label>
               <input
                 className={inputClass}
-                type="url"
-                value={form.coverImageUrl || ""}
-                onChange={(event) =>
-                  updateField("coverImageUrl", event.target.value || null)
-                }
-                placeholder="https://..."
-              />
-            </div>
-          </div>
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={uploadingImage}
+                onChange={async (event) => {
+                  const input = event.currentTarget;
+                  const file = input.files?.[0];
+                  if (!file) return;
 
-          <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-3">
-            <button
-              type="button"
-              onClick={() => setLanguage("en")}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold ${language === "en" ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-600"}`}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              onClick={() => setLanguage("ar")}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold ${language === "ar" ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-600"}`}
-            >
-              {"\u0627\u0644\u0639\u0631\u0628\u064a\u0629"}
-            </button>
-          </div>
+                  if (file.size > 5 * 1024 * 1024) {
+                    setError("Image size must not exceed 5 MB.");
+                    input.value = "";
+                    return;
+                  }
 
-          <div className="grid gap-5 md:grid-cols-2">
-            <div className="md:col-span-2">
-              <label className={labelClass}>Article title *</label>
-              <input
-                className={inputClass}
-                dir={language === "ar" ? "rtl" : "ltr"}
-                value={form[activeField.title] || ""}
-                onChange={(event) =>
-                  updateField(activeField.title, event.target.value)
-                }
-                required
-              />
-            </div>
-            <div className="md:col-span-2">
-              <label className={labelClass}>Excerpt</label>
-              <textarea
-                className={inputClass}
-                rows={2}
-                dir={language === "ar" ? "rtl" : "ltr"}
-                value={form[activeField.excerpt] || ""}
-                onChange={(event) =>
-                  updateField(activeField.excerpt, event.target.value)
-                }
-              />
-            </div>
-            <div className="md:col-span-2">
-  <label className={labelClass}>Article content *</label>
+                  setError("");
+                  setNotice("");
+                  setUploadingImage(true);
 
-  <div className="grid gap-4 xl:grid-cols-2">
-    <div>
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
-          Markdown editor
-        </span>
-        <span className="text-xs text-slate-400">
-          {countWords(form[activeField.content] || "")} words
-        </span>
-      </div>
-
-      <textarea
-        className={`${inputClass} min-h-[420px] font-mono text-sm leading-7`}
-        dir={language === "ar" ? "rtl" : "ltr"}
-        value={form[activeField.content] || ""}
-        onChange={(event) =>
-          updateField(activeField.content, event.target.value)
-        }
-        placeholder={"## Section heading\n\nWrite your article in Markdown..."}
-        required
-      />
-
-      <p className="mt-2 text-xs text-slate-500">
-        Supports headings, paragraphs, lists, links, and images.
-      </p>
-    </div>
-
-    <div>
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
-          Live article preview
-        </span>
-        <span className="text-xs text-teal-700">Live</span>
-      </div>
-
-      <div
-        dir={language === "ar" ? "rtl" : "ltr"}
-        className="prose prose-slate min-h-[420px] max-w-none overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 text-sm leading-8"
-      >
-        {form.coverImageUrl && (
-          <img
-            src={form.coverImageUrl}
-            alt={form[activeField.title] || "Article cover"}
-            className="mb-6 h-48 w-full rounded-xl object-cover"
-          />
-        )}
-
-        <h1>{form[activeField.title] || "Your article title"}</h1>
-
-        {form[activeField.excerpt] && (
-          <p className="text-slate-500">
-            {form[activeField.excerpt]}
-          </p>
-        )}
-
-        <ReactMarkdown>
-          {form[activeField.content] || "Your article content will appear here..."}
-        </ReactMarkdown>
-      </div>
-    </div>
-  </div>
-</div>
-          </div>
-
-          <section className="space-y-4 rounded-xl bg-slate-50 p-4">
-            <div className="flex items-center gap-2">
-              <Globe size={18} className="text-teal-700" />
-              <h4 className="font-bold text-slate-900">SEO settings</h4>
-            </div>
-            <div>
-              <label className={labelClass}>SEO title</label>
-              <input
-                className={inputClass}
-                value={form[activeField.seoTitle] || ""}
-                onChange={(event) =>
-                  updateField(activeField.seoTitle, event.target.value || null)
-                }
-                maxLength={70}
+                  try {
+                    const imageUrl = await uploadArticleCoverImage(file);
+                    updateField("coverImageUrl", imageUrl);
+                    setNotice("Cover image uploaded successfully.");
+                  } catch (err) {
+                    setError(
+                      err instanceof Error
+                        ? err.message
+                        : "Unable to upload cover image."
+                    );
+                  } finally {
+                    setUploadingImage(false);
+                    input.value = "";
+                  }
+                }}
               />
               <p className="mt-1 text-xs text-slate-500">
-                {(form[activeField.seoTitle] || "").length}/60 recommended characters
+                JPG, PNG, or WebP. Maximum size: 5 MB.
+                {uploadingImage ? " Uploading..." : ""}
               </p>
+              {form.coverImageUrl && (
+                <div className="mt-3">
+                  <img
+                    src={resolveApiUrl(form.coverImageUrl)}
+                    alt="Article cover preview"
+                    className="h-36 w-full rounded-xl object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => updateField("coverImageUrl", null)}
+                    className="mt-2 text-sm font-semibold text-red-600 hover:text-red-700"
+                  >
+                    Remove cover image
+                  </button>
+                </div>
+              )}
             </div>
-            <div>
-              <label className={labelClass}>Meta description</label>
-              <textarea
-                className={inputClass}
-                rows={3}
-                value={form[activeField.seoDescription] || ""}
-                onChange={(event) =>
-                  updateField(activeField.seoDescription, event.target.value || null)
-                }
-                maxLength={180}
-              />
-              <p className="mt-1 text-xs text-slate-500">
-                {(form[activeField.seoDescription] || "").length}/160 recommended characters
-              </p>
-            </div>
-            <div>
-              <label className={labelClass}>Focus keyword (analysis only)</label>
-              <input
-                className={inputClass}
-                value={keyword}
-                onChange={(event) => setKeyword(event.target.value)}
-                placeholder="e.g. home nursing"
-              />
-            </div>
-          </section>
+          </div>
 
-          <section className="seo-studio-panel">
-            <div className="seo-studio-heading">
+          <section className="seo-studio">
+            <div className="seo-studio-header">
               <div>
-                <span className="seo-studio-eyebrow">CONTENT OPTIMIZATION</span>
-                <h3>SEO performance</h3>
-                <p>Improve how this article appears in search results.</p>
+                <span className="seo-studio-eyebrow">SEO STUDIO</span>
+                <h3>Search optimization</h3>
               </div>
               <span className="seo-studio-language">
                 <Globe size={14} />
@@ -821,7 +715,7 @@ export default function ArticlesManagement() {
                 <article key={article.id} className="articles-library-card">
                   <div className="articles-card-cover">
                     {article.coverImageUrl ? (
-                      <img src={article.coverImageUrl} alt="" loading="lazy" />
+                      <img src={resolveApiUrl(article.coverImageUrl)} alt="" loading="lazy" />
                     ) : (
                       <div className="articles-card-placeholder">
                         <FileText size={30} />
@@ -837,13 +731,13 @@ export default function ArticlesManagement() {
                     <div className="articles-card-language">
                       <Globe size={13} />
                       <span>English</span>
-                      <span className="articles-language-divider">·</span>
-                      <span>العربية</span>
+                      <span className="articles-language-divider">�</span>
+                      <span>???????</span>
                     </div>
 
                     <h3 className="articles-card-title">{article.title || "Untitled article"}</h3>
                     <p className="articles-card-title-ar" dir="rtl">
-                      {article.titleAr || "بدون عنوان"}
+                      {article.titleAr || "???? ?????"}
                     </p>
 
                     <p className="articles-card-excerpt">
@@ -892,8 +786,3 @@ export default function ArticlesManagement() {
     </div>
   );
 }
-
-
-
-
-

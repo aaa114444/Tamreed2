@@ -31,6 +31,10 @@ public sealed class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.Property(service => service.DescriptionAr)
             .HasMaxLength(1000).IsRequired();
 
+        builder.Property(service => service.ImageUrl)
+            .HasMaxLength(1000)
+            .IsRequired(false);
+
         ConfigurePoints(builder.Property(service => service.Points));
         ConfigurePoints(builder.Property(service => service.PointsAr));
 

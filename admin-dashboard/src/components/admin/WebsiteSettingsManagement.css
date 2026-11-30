@@ -1,4 +1,4 @@
-﻿.website-settings-form {
+.website-settings-form {
   display: grid;
   gap: 26px;
   padding: 26px;
@@ -101,4 +101,30 @@
   .website-settings-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.website-settings-hero-preview {
+  display: block;
+  width: min(100%, 520px);
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--admin-border, #e8edf0);
+}
+
+.website-settings-upload {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 16px;
+  border: 1px solid #269b83;
+  border-radius: 9px;
+  color: #087c69;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.website-settings-upload input {
+  display: none;
 }

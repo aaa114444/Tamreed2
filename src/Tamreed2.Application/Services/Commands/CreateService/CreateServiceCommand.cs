@@ -12,6 +12,7 @@ public sealed record CreateServiceCommand(
     string NameAr,
     string DescriptionAr,
     IReadOnlyList<string> PointsAr,
-    ServiceDetailsContent? Details = null
+    ServiceDetailsContent? Details = null,
+    string? ImageUrl = null
 ) : IRequest<Guid>;
 

@@ -38,5 +38,8 @@ public sealed class UpdateServiceCommandValidator
             .WithMessage("A service cannot have more than 20 Arabic points.");
         RuleForEach(command => command.PointsAr)
             .NotEmpty().MaximumLength(200);
+
+        RuleFor(command => command.ImageUrl)
+            .MaximumLength(1000);
     }
 }

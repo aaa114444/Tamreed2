@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+import { resolveApiUrl } from "../services/apiClient";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowUpLeft, ArrowUpRight, BookOpen, CalendarDays } from "lucide-react";
@@ -71,16 +72,16 @@ export default function ArticlesPage() {
           <div className="container">
             <span className="articles-eyebrow">
               <BookOpen size={16} />
-              {isArabic ? "مكتبة كير بلس الصحية" : "CARE PLUS HEALTH LIBRARY"}
+              {isArabic ? "????? ??? ??? ??????" : "CARE PLUS HEALTH LIBRARY"}
             </span>
 
             <h1>
-              {isArabic ? "المقالات والنصائح الصحية" : "Health insights for better living"}
+              {isArabic ? "???????? ???????? ??????" : "Health insights for better living"}
             </h1>
 
             <p>
               {isArabic
-                ? "اكتشف مقالات ونصائح تساعدك أنت وعائلتك على الاهتمام بصحتكم."
+                ? "????? ?????? ?????? ?????? ??? ??????? ??? ???????? ??????."
                 : "Explore helpful articles, practical advice, and healthcare insights for you and your family."}
             </p>
           </div>
@@ -90,7 +91,7 @@ export default function ArticlesPage() {
           <div className="container">
             {loading && (
               <div className="articles-state">
-                {isArabic ? "جاري تحميل المقالات..." : "Loading articles..."}
+                {isArabic ? "???? ????? ????????..." : "Loading articles..."}
               </div>
             )}
 
@@ -98,19 +99,19 @@ export default function ArticlesPage() {
               <div className="articles-state articles-error">
                 <h2>
                   {isArabic
-                    ? "تعذر تحميل المقالات"
+                    ? "???? ????? ????????"
                     : "Unable to load articles"}
                 </h2>
                 <p>
                   {isArabic
-                    ? "يرجى المحاولة مرة أخرى لاحقاً."
+                    ? "???? ???????? ??? ???? ??????."
                     : "Please try again later."}
                 </p>
                 <button
                   className="button button-dark"
                   onClick={() => window.location.reload()}
                 >
-                  {isArabic ? "إعادة المحاولة" : "Try again"}
+                  {isArabic ? "????? ????????" : "Try again"}
                 </button>
               </div>
             )}
@@ -120,12 +121,12 @@ export default function ArticlesPage() {
                 <BookOpen size={34} />
                 <h2>
                   {isArabic
-                    ? "لا توجد مقالات منشورة حالياً"
+                    ? "?? ???? ?????? ?????? ??????"
                     : "No articles published yet"}
                 </h2>
                 <p>
                   {isArabic
-                    ? "ستظهر المقالات الجديدة هنا قريباً."
+                    ? "????? ???????? ??????? ??? ??????."
                     : "New articles will appear here soon."}
                 </p>
               </div>
@@ -154,7 +155,7 @@ export default function ArticlesPage() {
                       >
                         {article.coverImageUrl ? (
                           <img
-                            src={article.coverImageUrl}
+                            src={resolveApiUrl(article.coverImageUrl)}
                             alt={title}
                             loading="lazy"
                           />
@@ -191,7 +192,7 @@ export default function ArticlesPage() {
                           to={`/articles/${encodeURIComponent(article.slug)}`}
                           className="article-read-more"
                         >
-                          {isArabic ? "اقرأ المقال" : "Read article"}
+                          {isArabic ? "???? ??????" : "Read article"}
                           <Arrow size={16} />
                         </Link>
                       </div>

@@ -16,6 +16,8 @@ public sealed class Service : AggregateRoot
     public List<string> PointsAr { get; private set; } = new();
     public ServiceDetailsContent Details { get; private set; } = new();
 
+    public string? ImageUrl { get; private set; }
+
     public ServiceStatus Status { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
@@ -30,11 +32,12 @@ public sealed class Service : AggregateRoot
         string nameAr,
         string descriptionAr,
         IEnumerable<string>? pointsAr,
-        ServiceDetailsContent? details = null)
+        ServiceDetailsContent? details = null,
+        string? imageUrl = null)
     {
         UpdateDetails(
             title, name, description, points,
-            titleAr, nameAr, descriptionAr, pointsAr, details);
+            titleAr, nameAr, descriptionAr, pointsAr, details, imageUrl);
 
         Status = ServiceStatus.Active;
         CreatedAtUtc = DateTimeOffset.UtcNow;
@@ -49,11 +52,12 @@ public sealed class Service : AggregateRoot
         string nameAr,
         string descriptionAr,
         IEnumerable<string>? pointsAr,
-        ServiceDetailsContent? details = null)
+        ServiceDetailsContent? details = null,
+        string? imageUrl = null)
     {
         return new Service(
             title, name, description, points,
-            titleAr, nameAr, descriptionAr, pointsAr, details);
+            titleAr, nameAr, descriptionAr, pointsAr, details, imageUrl);
     }
 
     public void UpdateDetails(
@@ -65,7 +69,8 @@ public sealed class Service : AggregateRoot
         string nameAr,
         string descriptionAr,
         IEnumerable<string>? pointsAr,
-        ServiceDetailsContent? details = null)
+        ServiceDetailsContent? details = null,
+        string? imageUrl = null)
     {
         if (string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(titleAr))
             throw new DomainException("Service title is required in at least one language.");
@@ -75,7 +80,8 @@ public sealed class Service : AggregateRoot
 
         if (string.IsNullOrWhiteSpace(description) && string.IsNullOrWhiteSpace(descriptionAr))
             throw new DomainException("Service description is required in at least one language.");
-Title = (title ?? string.Empty).Trim();
+
+        Title = (title ?? string.Empty).Trim();
         Name = (name ?? string.Empty).Trim();
         Description = (description ?? string.Empty).Trim();
         Points = NormalizePoints(points);
@@ -85,6 +91,19 @@ Title = (title ?? string.Empty).Trim();
         DescriptionAr = (descriptionAr ?? string.Empty).Trim();
         PointsAr = NormalizePoints(pointsAr);
         Details = details ?? new ServiceDetailsContent();
+
+        // Null means no image change; an empty value clears the existing image.
+        if (imageUrl is not null)
+        {
+            var normalizedImageUrl = imageUrl.Trim();
+
+            if (normalizedImageUrl.Length > 1000)
+                throw new DomainException("Service image path cannot exceed 1000 characters.");
+
+            ImageUrl = string.IsNullOrWhiteSpace(normalizedImageUrl)
+                ? null
+                : normalizedImageUrl;
+        }
     }
 
     private static List<string> NormalizePoints(IEnumerable<string>? points)
@@ -113,4 +132,3 @@ Title = (title ?? string.Empty).Trim();
         Status = ServiceStatus.Active;
     }
 }
-

@@ -40,7 +40,8 @@ public sealed class UpdateServiceCommandHandler
             request.NameAr,
             request.DescriptionAr,
             request.PointsAr,
-            request.Details);
+            request.Details,
+            request.ImageUrl);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

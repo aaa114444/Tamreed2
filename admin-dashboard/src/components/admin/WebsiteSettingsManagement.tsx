@@ -1,10 +1,12 @@
-﻿import { useEffect, useState } from "react";
-import { CheckCircle2, RefreshCw, Save } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CheckCircle2, RefreshCw, Save, Upload } from "lucide-react";
 import {
   getWebsiteSettings,
   updateWebsiteSettings,
+  uploadHomepageHeroImage,
   type WebsiteSettings,
 } from "../../services/websiteSettingsService";
+import { resolveApiUrl } from "../../services/apiClient";
 import "./WebsiteSettingsManagement.css";
 
 interface Props {
@@ -19,6 +21,7 @@ const emptySettings: WebsiteSettings = {
   tikTokUrl: "",
   youTubeUrl: "",
   linkedInUrl: "",
+  homeHeroImageUrl: null,
 };
 
 export default function WebsiteSettingsManagement({ isArabic }: Props) {
@@ -27,12 +30,17 @@ export default function WebsiteSettingsManagement({ isArabic }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const labels = isArabic
     ? {
         title: "إعدادات الموقع",
         description: "إدارة بيانات التواصل وروابط التواصل الاجتماعي الظاهرة على الموقع.",
         contact: "بيانات التواصل",
+        heroImage: "صورة الصفحة الرئيسية",
+        uploadImage: "رفع صورة",
+        uploadingImage: "جارٍ رفع الصورة...",
+        imageHelp: "اختر صورة PNG أو JPG أو WebP بحجم أقصى 5 ميجابايت.",
         phone: "رقم الهاتف",
         whatsapp: "رقم واتساب",
         social: "روابط التواصل الاجتماعي",
@@ -51,6 +59,10 @@ export default function WebsiteSettingsManagement({ isArabic }: Props) {
         title: "Website Settings",
         description: "Manage the contact information and social media links displayed on your website.",
         contact: "Contact Information",
+        heroImage: "Homepage Hero Image",
+        uploadImage: "Upload Image",
+        uploadingImage: "Uploading image...",
+        imageHelp: "Choose a PNG, JPG, or WebP image up to 5 MB.",
         phone: "Phone Number",
         whatsapp: "WhatsApp Number",
         social: "Social Media Links",
@@ -92,6 +104,33 @@ export default function WebsiteSettingsManagement({ isArabic }: Props) {
     };
   }, [labels.error]);
 
+  async function handleHeroImageUpload(file?: File) {
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError(isArabic ? "يرجى اختيار صورة PNG أو JPG أو WebP." : "Please select a PNG, JPG, or WebP image.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError(isArabic ? "حجم الصورة يجب ألا يتجاوز 5 ميجابايت." : "Image size must not exceed 5 MB.");
+      return;
+    }
+
+    setUploadingImage(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const imageUrl = await uploadHomepageHeroImage(file);
+      setSettings((current) => ({ ...current, homeHeroImageUrl: imageUrl }));
+      setSuccess(isArabic ? "تم رفع الصورة. اضغط حفظ الإعدادات لتطبيقها." : "Image uploaded. Save Settings to publish it.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : labels.error);
+    } finally {
+      setUploadingImage(false);
+    }
+  }
   function updateField(field: keyof WebsiteSettings, value: string) {
     setSettings((current) => ({ ...current, [field]: value }));
     setSuccess("");
@@ -156,7 +195,7 @@ export default function WebsiteSettingsManagement({ isArabic }: Props) {
                 <span>{field.label}</span>
                 <input
                   type={field.type}
-                  value={settings[field.key]}
+                  value={settings[field.key] ?? ""}
                   placeholder={field.placeholder}
                   onChange={(event) => updateField(field.key, event.target.value)}
                   dir="ltr"
@@ -175,7 +214,7 @@ export default function WebsiteSettingsManagement({ isArabic }: Props) {
                 <span>{field.label}</span>
                 <input
                   type={field.type}
-                  value={settings[field.key]}
+                  value={settings[field.key] ?? ""}
                   placeholder={field.placeholder}
                   onChange={(event) => updateField(field.key, event.target.value)}
                   dir="ltr"
@@ -186,6 +225,30 @@ export default function WebsiteSettingsManagement({ isArabic }: Props) {
           </div>
         </div>
 
+        <div className="website-settings-group">
+          <h3>{labels.heroImage}</h3>
+          {settings.homeHeroImageUrl && (
+            <img
+              className="website-settings-hero-preview"
+              src={resolveApiUrl(settings.homeHeroImageUrl)}
+              alt="Homepage hero preview"
+            />
+          )}
+          <label className="website-settings-upload">
+            <Upload size={18} />
+            {uploadingImage ? labels.uploadingImage : labels.uploadImage}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              disabled={uploadingImage}
+              onChange={(event) => {
+                void handleHeroImageUpload(event.target.files?.[0]);
+                event.currentTarget.value = "";
+              }}
+            />
+          </label>
+          <small>{labels.imageHelp}</small>
+        </div>
         {error && <p className="website-settings-message error">{error}</p>}
         {success && (
           <p className="website-settings-message success">

@@ -1,4 +1,4 @@
-﻿import { apiRequest } from "./apiClient";
+import { apiRequest } from "./apiClient";
 
 export interface WebsiteSettings {
   phoneNumber: string;
@@ -8,6 +8,7 @@ export interface WebsiteSettings {
   tikTokUrl: string;
   youTubeUrl: string;
   linkedInUrl: string;
+  homeHeroImageUrl: string | null;
 }
 
 export type UpdateWebsiteSettingsRequest = WebsiteSettings;
@@ -23,4 +24,19 @@ export async function updateWebsiteSettings(
     method: "PUT",
     body: JSON.stringify(settings),
   });
+}
+
+export async function uploadHomepageHeroImage(file: File): Promise<string> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const result = await apiRequest<{ imageUrl: string }>(
+    "/api/Uploads/homepage",
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+
+  return result.imageUrl;
 }

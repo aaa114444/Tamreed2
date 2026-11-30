@@ -68,6 +68,7 @@ export interface ServiceResponse {
   descriptionAr: string;
   pointsAr: string[];
   details: ServiceDetailsContent;
+  imageUrl: string | null;
   status: string;
   createdAtUtc: string;
 }

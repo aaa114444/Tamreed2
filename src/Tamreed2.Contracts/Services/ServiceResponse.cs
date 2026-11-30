@@ -11,6 +11,7 @@ public sealed record ServiceResponse(
     string DescriptionAr,
     IReadOnlyList<string> PointsAr,
     ServiceDetailsContentResponse Details,
+    string? ImageUrl,
     string Status,
     DateTimeOffset CreatedAtUtc
 );

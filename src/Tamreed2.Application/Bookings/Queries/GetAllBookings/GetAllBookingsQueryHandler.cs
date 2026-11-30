@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Tamreed2.Application.Common.Exceptions;
 using Tamreed2.Application.Common.Interfaces;
 using Tamreed2.Contracts.Bookings;
@@ -49,6 +49,7 @@ public sealed class GetAllBookingsQueryHandler
             booking.Address.City,
             booking.Address.District,
             booking.Address.Street,
+            booking.PhoneNumber,
             booking.Address.BuildingNumber,
             booking.Address.ApartmentNumber,
             booking.Notes,

@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../config/api";
+﻿import { API_BASE_URL } from "../config/api";
 import { getAuthSession } from "./authStorage";
 
 export class ApiError extends Error {
@@ -24,7 +24,7 @@ export async function apiRequest<T>(
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
 
-  if (options.body && !headers.has("Content-Type")) {
+  if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -75,4 +75,12 @@ export async function apiRequest<T>(
   }
 
   return data as T;
+}
+
+
+export function resolveApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+
+  const baseUrl = API_BASE_URL || window.location.origin;
+  return new URL(path.replace(/^\/+/, ""), `${baseUrl}/`).toString();
 }

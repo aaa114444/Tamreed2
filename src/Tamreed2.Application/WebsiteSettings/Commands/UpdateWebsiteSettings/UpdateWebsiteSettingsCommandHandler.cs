@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Tamreed2.Application.Common.Interfaces;
 using WebsiteSettingsEntity = Tamreed2.Domain.WebsiteSettings.WebsiteSettings;
 
@@ -33,7 +33,8 @@ public sealed class UpdateWebsiteSettingsCommandHandler
                 request.InstagramUrl,
                 request.TikTokUrl,
                 request.YouTubeUrl,
-                request.LinkedInUrl);
+                request.LinkedInUrl,
+                request.HomeHeroImageUrl);
 
             await _repository.AddAsync(settings, cancellationToken);
         }
@@ -46,7 +47,8 @@ public sealed class UpdateWebsiteSettingsCommandHandler
                 request.InstagramUrl,
                 request.TikTokUrl,
                 request.YouTubeUrl,
-                request.LinkedInUrl);
+                request.LinkedInUrl,
+                request.HomeHeroImageUrl);
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -54,4 +56,3 @@ public sealed class UpdateWebsiteSettingsCommandHandler
         return settings.Id;
     }
 }
-

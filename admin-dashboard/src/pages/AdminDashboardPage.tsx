@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -38,8 +38,10 @@ import {
   deleteService,
   getServices,
   updateService,
+  uploadServiceImage,
   type SaveServiceRequest,
 } from "../services/serviceService";
+import { resolveApiUrl } from "../services/apiClient";
 
 import type { BookingResponse } from "../types/booking";
 import { getCustomers, setCustomerActiveStatus } from "../services/customerService";
@@ -66,6 +68,7 @@ function createEmptyServiceForm(): SaveServiceRequest {
     nameAr: "",
     descriptionAr: "",
     pointsAr: [],
+    imageUrl: null,
     details: {
       aboutTitle: "",
       aboutText: "",
@@ -153,6 +156,7 @@ const translations = {
     service: "Service",
     date: "Scheduled date",
     address: "Address",
+    phoneNumber: "Phone number",
     status: "Status",
     actions: "Actions",
     confirm: "Confirm",
@@ -247,6 +251,7 @@ const translations = {
     service: "الخدمة",
     date: "موعد الحجز",
     address: "العنوان",
+    phoneNumber: "رقم الهاتف",
     status: "الحالة",
     actions: "الإجراءات",
     confirm: "تأكيد",
@@ -313,6 +318,7 @@ export default function AdminDashboardPage() {
   const [editingService, setEditingService] = useState<ServiceResponse | null>(null);
   const [showServiceForm, setShowServiceForm] = useState(false);
   const [serviceForm, setServiceForm] = useState<SaveServiceRequest>(createEmptyServiceForm());
+  const [serviceImageUploading, setServiceImageUploading] = useState(false);
 
   const loadDashboard = useCallback(async (refresh = false) => {
     if (refresh) setRefreshing(true);
@@ -404,6 +410,7 @@ export default function AdminDashboardPage() {
         booking.city,
         booking.district,
         booking.street,
+        booking.phoneNumber,
         booking.status,
       ].join(" ").toLowerCase();
 
@@ -521,6 +528,7 @@ export default function AdminDashboardPage() {
       nameAr: service.nameAr ?? "",
       descriptionAr: service.descriptionAr ?? "",
       pointsAr: [...(service.pointsAr ?? [])],
+      imageUrl: service.imageUrl ?? null,
       details: {
         ...emptyForm.details,
         ...(service.details ?? {}),
@@ -543,6 +551,34 @@ export default function AdminDashboardPage() {
     value: SaveServiceRequest[K]
   ) {
     setServiceForm((current) => ({ ...current, [field]: value }));
+  }
+
+  async function handleServiceImageUpload(file: File) {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Choose a JPEG, PNG, or WebP image.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("The image must be 5 MB or smaller.");
+      return;
+    }
+
+    setServiceImageUploading(true);
+    setError("");
+    setNotice("");
+
+    try {
+      const imageUrl = await uploadServiceImage(file);
+      updateServiceField("imageUrl", imageUrl);
+      setNotice("Service image uploaded successfully.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.error);
+    } finally {
+      setServiceImageUploading(false);
+    }
   }
 
   function updateDetailsField<K extends keyof SaveServiceRequest["details"]>(
@@ -818,7 +854,7 @@ export default function AdminDashboardPage() {
                             <tr key={booking.id}>
                               <td><strong>{serviceName(booking.serviceId)}</strong><small>{booking.customerId.slice(0, 8)}...</small></td>
                               <td>{dateLabel(booking.scheduledAtUtc)}</td>
-                              <td>{booking.city}, {booking.district}</td>
+                              <td>{booking.city}, {booking.district}<small>{t.phoneNumber}: {booking.phoneNumber}</small></td>
                               <td><span className={`admin-status status-${statusClass(booking.status)}`}>{statusLabel(booking.status)}</span></td>
                             </tr>
                           ))}
@@ -856,6 +892,7 @@ export default function AdminDashboardPage() {
                         <div className="admin-booking-info">
                           <div><CalendarDays size={16} /><span>{dateLabel(booking.scheduledAtUtc)}</span></div>
                           <div><MapPin size={16} /><span>{[booking.street, booking.buildingNumber, booking.apartmentNumber, booking.district, booking.city].filter(Boolean).join(", ")}</span></div>
+                          <div><span className="admin-info-label">{t.phoneNumber}</span><span>{booking.phoneNumber}</span></div>
                           <div><span className="admin-info-label">{t.customer}</span><span className="admin-customer-id">{booking.customerId}</span></div>
                           {booking.notes && <div className="admin-booking-notes"><span className="admin-info-label">{isArabic ? "ملاحظات" : "Notes"}</span><p>{booking.notes}</p></div>}
                         </div>
@@ -902,7 +939,44 @@ export default function AdminDashboardPage() {
       </label>
     </div>
 
-    <div className="admin-editor-section">
+        <div className="admin-editor-section admin-service-image-editor">
+      <h3>Service image</h3>
+      <label>
+        Upload image (JPEG, PNG, or WebP — max 5 MB)
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={serviceImageUploading}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void handleServiceImageUpload(file);
+            event.target.value = "";
+          }}
+        />
+      </label>
+
+      {serviceImageUploading && (
+        <p role="status">Uploading image...</p>
+      )}
+
+      {serviceForm.imageUrl && (
+        <div className="admin-service-image-preview">
+          <img
+            src={resolveApiUrl(serviceForm.imageUrl)}
+            alt="Service preview"
+          />
+          <button
+            type="button"
+            className="admin-secondary-button"
+            disabled={serviceImageUploading}
+            onClick={() => updateServiceField("imageUrl", null)}
+          >
+            Remove image
+          </button>
+        </div>
+      )}
+    </div>
+<div className="admin-editor-section">
       <h3>{isArabic ? "النقاط الرئيسية" : "Highlights"}</h3>
       <div className="admin-points-field">
         {(isArabic ? serviceForm.pointsAr : serviceForm.points).map((point, index) => (
@@ -1180,6 +1254,7 @@ export default function AdminDashboardPage() {
                                   </span>
                                   <p>{dateLabel(booking.scheduledAtUtc)}</p>
                                   <p>{[booking.street, booking.buildingNumber, booking.district, booking.city].filter(Boolean).join(", ")}</p>
+                                  <p>{t.phoneNumber}: {booking.phoneNumber}</p>
                                 </div>
                               ))}
                             {bookings.filter((booking) => booking.customerId === customer.id).length === 0 && (
