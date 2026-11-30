@@ -1,4 +1,4 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap");
 
 :root {
   font-family: "DM Sans", "Cairo", sans-serif;
@@ -2943,3 +2943,86 @@ html[dir="rtl"] .admin-login-input input {
   }
 }
 
+
+/* TAMREED BILINGUAL SERVICE EDITOR */
+
+.admin-service-form {
+  width: 100%;
+  max-width: 1100px;
+}
+
+.admin-bilingual-grid,
+.admin-bilingual-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+  align-items: start;
+}
+
+.admin-bilingual-grid > label,
+.admin-bilingual-list-column {
+  min-width: 0;
+}
+
+.admin-bilingual-grid input,
+.admin-bilingual-grid textarea,
+.admin-bilingual-list-column input {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.admin-bilingual-list-grid {
+  gap: 20px;
+}
+
+.admin-bilingual-list-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-bilingual-list-column > strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #52665c;
+  font-size: 13px;
+}
+
+.admin-bilingual-list-column .admin-dynamic-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-bilingual-list-column .admin-dynamic-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-bilingual-list-column .admin-dynamic-row .admin-icon-button {
+  flex-shrink: 0;
+}
+
+.admin-service-image-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.admin-service-image-preview img {
+  display: block;
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border: 1px solid #e1e6df;
+  border-radius: 8px;
+}
+
+@media (max-width: 650px) {
+  .admin-bilingual-grid,
+  .admin-bilingual-list-grid {
+    grid-template-columns: 1fr;
+  }
+}

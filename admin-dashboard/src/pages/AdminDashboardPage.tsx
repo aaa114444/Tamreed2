@@ -920,26 +920,66 @@ export default function AdminDashboardPage() {
       </button>
     </div>
 
-    <h3>{isArabic ? "المعلومات الأساسية" : "Basic Information"}</h3>
-    <div className="admin-details-grid">
-      <label>{isArabic ? "العنوان" : "Title"}
-        <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.titleAr : serviceForm.title}
-          onChange={(event) => isArabic ? updateServiceField("titleAr", event.target.value) : updateServiceField("title", event.target.value)}
-          maxLength={200} />
+    <h3>Basic Information / المعلومات الأساسية</h3>
+
+    <div className="admin-bilingual-grid">
+      <label>Title (English)
+        <input
+          dir="ltr"
+          value={serviceForm.title}
+          onChange={(event) => updateServiceField("title", event.target.value)}
+          maxLength={200}
+        />
       </label>
-      <label>{isArabic ? "اسم الخدمة" : "Service name"}
-        <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.nameAr : serviceForm.name}
-          onChange={(event) => isArabic ? updateServiceField("nameAr", event.target.value) : updateServiceField("name", event.target.value)}
-          maxLength={150} />
+
+      <label>العنوان (العربية)
+        <input
+          dir="rtl"
+          value={serviceForm.titleAr}
+          onChange={(event) => updateServiceField("titleAr", event.target.value)}
+          maxLength={200}
+        />
       </label>
-      <label>{isArabic ? "الوصف" : "Description"}
-        <textarea dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.descriptionAr : serviceForm.description}
-          onChange={(event) => isArabic ? updateServiceField("descriptionAr", event.target.value) : updateServiceField("description", event.target.value)}
-          maxLength={1000} rows={3} />
+
+      <label>Service name (English)
+        <input
+          dir="ltr"
+          value={serviceForm.name}
+          onChange={(event) => updateServiceField("name", event.target.value)}
+          maxLength={150}
+        />
+      </label>
+
+      <label>اسم الخدمة (العربية)
+        <input
+          dir="rtl"
+          value={serviceForm.nameAr}
+          onChange={(event) => updateServiceField("nameAr", event.target.value)}
+          maxLength={150}
+        />
+      </label>
+
+      <label>Description (English)
+        <textarea
+          dir="ltr"
+          value={serviceForm.description}
+          onChange={(event) => updateServiceField("description", event.target.value)}
+          maxLength={1000}
+          rows={3}
+        />
+      </label>
+
+      <label>الوصف (العربية)
+        <textarea
+          dir="rtl"
+          value={serviceForm.descriptionAr}
+          onChange={(event) => updateServiceField("descriptionAr", event.target.value)}
+          maxLength={1000}
+          rows={3}
+        />
       </label>
     </div>
-
-        <div className="admin-editor-section admin-service-image-editor">
+<div className="admin-editor-section admin-service-image-editor">
       <h3>Service image</h3>
       <label>
         Upload image (JPEG, PNG, or WebP — max 5 MB)
@@ -976,178 +1016,572 @@ export default function AdminDashboardPage() {
         </div>
       )}
     </div>
-<div className="admin-editor-section">
-      <h3>{isArabic ? "النقاط الرئيسية" : "Highlights"}</h3>
-      <div className="admin-points-field">
-        {(isArabic ? serviceForm.pointsAr : serviceForm.points).map((point, index) => (
-          <div className="admin-dynamic-row" key={`point-${isArabic ? "ar" : "en"}-${index}`}>
-            <input dir={isArabic ? "rtl" : "ltr"} value={point}
-              onChange={(event) => {
-                if (isArabic) updateServiceField("pointsAr", serviceForm.pointsAr.map((item, i) => i === index ? event.target.value : item));
-                else updateServiceField("points", serviceForm.points.map((item, i) => i === index ? event.target.value : item));
-              }} />
-            <button type="button" className="admin-icon-button" onClick={() => {
-              if (isArabic) updateServiceField("pointsAr", serviceForm.pointsAr.filter((_, i) => i !== index));
-              else updateServiceField("points", serviceForm.points.filter((_, i) => i !== index));
-            }}><X size={16} /></button>
-          </div>
-        ))}
-        <button type="button" className="admin-secondary-button" onClick={() => {
-          if (isArabic) updateServiceField("pointsAr", [...serviceForm.pointsAr, ""]);
-          else updateServiceField("points", [...serviceForm.points, ""]);
-        }}>{isArabic ? "+ إضافة نقطة" : "+ Add point"}</button>
+    {/* Highlights */}
+    <div className="admin-editor-section">
+      <h3>Highlights / النقاط الرئيسية</h3>
+
+      <div className="admin-bilingual-list-grid">
+        <div className="admin-bilingual-list-column">
+          <strong>Highlights (English)</strong>
+
+          {serviceForm.points.map((point, index) => (
+            <div className="admin-dynamic-row" key={`point-en-${index}`}>
+              <input
+                dir="ltr"
+                value={point}
+                onChange={(event) => updateServiceField(
+                  "points",
+                  serviceForm.points.map((item, i) =>
+                    i === index ? event.target.value : item
+                  )
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateServiceField(
+                  "points",
+                  serviceForm.points.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateServiceField("points", [...serviceForm.points, ""])}
+          >
+            + Add English point
+          </button>
+        </div>
+
+        <div className="admin-bilingual-list-column">
+          <strong>النقاط الرئيسية (العربية)</strong>
+
+          {serviceForm.pointsAr.map((point, index) => (
+            <div className="admin-dynamic-row" key={`point-ar-${index}`}>
+              <input
+                dir="rtl"
+                value={point}
+                onChange={(event) => updateServiceField(
+                  "pointsAr",
+                  serviceForm.pointsAr.map((item, i) =>
+                    i === index ? event.target.value : item
+                  )
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateServiceField(
+                  "pointsAr",
+                  serviceForm.pointsAr.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateServiceField("pointsAr", [...serviceForm.pointsAr, ""])}
+          >
+            + إضافة نقطة عربية
+          </button>
+        </div>
       </div>
     </div>
 
+    {/* About This Service */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "عن الخدمة" : "About This Service"}</h3>
-      <div className="admin-details-grid">
-        <label>{isArabic ? "عنوان القسم" : "Section title"}
-          <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.details.aboutTitleAr : serviceForm.details.aboutTitle}
-            onChange={(event) => isArabic ? updateDetailsField("aboutTitleAr", event.target.value) : updateDetailsField("aboutTitle", event.target.value)} />
+      <h3>About This Service / عن الخدمة</h3>
+
+      <div className="admin-bilingual-grid">
+        <label>Section title (English)
+          <input
+            dir="ltr"
+            value={serviceForm.details.aboutTitle}
+            onChange={(event) => updateDetailsField("aboutTitle", event.target.value)}
+          />
         </label>
-        <label>{isArabic ? "المحتوى" : "Content"}
-          <textarea dir={isArabic ? "rtl" : "ltr"} rows={4}
-            value={isArabic ? serviceForm.details.aboutTextAr : serviceForm.details.aboutText}
-            onChange={(event) => isArabic ? updateDetailsField("aboutTextAr", event.target.value) : updateDetailsField("aboutText", event.target.value)} />
+
+        <label>عنوان القسم (العربية)
+          <input
+            dir="rtl"
+            value={serviceForm.details.aboutTitleAr}
+            onChange={(event) => updateDetailsField("aboutTitleAr", event.target.value)}
+          />
+        </label>
+
+        <label>Content (English)
+          <textarea
+            dir="ltr"
+            rows={4}
+            value={serviceForm.details.aboutText}
+            onChange={(event) => updateDetailsField("aboutText", event.target.value)}
+          />
+        </label>
+
+        <label>المحتوى (العربية)
+          <textarea
+            dir="rtl"
+            rows={4}
+            value={serviceForm.details.aboutTextAr}
+            onChange={(event) => updateDetailsField("aboutTextAr", event.target.value)}
+          />
         </label>
       </div>
     </div>
 
+    {/* Audience */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "لمن هذه الخدمة؟" : "Who Is This For?"}</h3>
-      <div className="admin-details-grid">
-        <label>{isArabic ? "عنوان القسم" : "Section title"}
-          <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.details.audienceTitleAr : serviceForm.details.audienceTitle}
-            onChange={(event) => isArabic ? updateDetailsField("audienceTitleAr", event.target.value) : updateDetailsField("audienceTitle", event.target.value)} />
+      <h3>Who Is This For? / لمن هذه الخدمة؟</h3>
+
+      <div className="admin-bilingual-grid">
+        <label>Section title (English)
+          <input
+            dir="ltr"
+            value={serviceForm.details.audienceTitle}
+            onChange={(event) => updateDetailsField("audienceTitle", event.target.value)}
+          />
         </label>
-        <label>{isArabic ? "الوصف" : "Description"}
-          <textarea dir={isArabic ? "rtl" : "ltr"}
-            value={isArabic ? serviceForm.details.audienceDescriptionAr : serviceForm.details.audienceDescription}
-            onChange={(event) => isArabic ? updateDetailsField("audienceDescriptionAr", event.target.value) : updateDetailsField("audienceDescription", event.target.value)} />
+
+        <label>عنوان القسم (العربية)
+          <input
+            dir="rtl"
+            value={serviceForm.details.audienceTitleAr}
+            onChange={(event) => updateDetailsField("audienceTitleAr", event.target.value)}
+          />
+        </label>
+
+        <label>Description (English)
+          <textarea
+            dir="ltr"
+            value={serviceForm.details.audienceDescription}
+            onChange={(event) => updateDetailsField("audienceDescription", event.target.value)}
+          />
+        </label>
+
+        <label>الوصف (العربية)
+          <textarea
+            dir="rtl"
+            value={serviceForm.details.audienceDescriptionAr}
+            onChange={(event) => updateDetailsField("audienceDescriptionAr", event.target.value)}
+          />
         </label>
       </div>
-      <div className="admin-points-field">
-        {(isArabic ? serviceForm.details.audienceItemsAr : serviceForm.details.audienceItems).map((item, index) => (
-          <div className="admin-dynamic-row" key={`audience-${isArabic ? "ar" : "en"}-${index}`}>
-            <input dir={isArabic ? "rtl" : "ltr"} value={item}
-              onChange={(event) => updateDetailsList(isArabic ? "audienceItemsAr" : "audienceItems", index, event.target.value)} />
-            <button type="button" className="admin-icon-button" onClick={() => {
-              if (isArabic) updateDetailsField("audienceItemsAr", serviceForm.details.audienceItemsAr.filter((_, i) => i !== index));
-              else updateDetailsField("audienceItems", serviceForm.details.audienceItems.filter((_, i) => i !== index));
-            }}><X size={16} /></button>
-          </div>
-        ))}
-        <button type="button" className="admin-secondary-button" onClick={() => {
-          if (isArabic) updateDetailsField("audienceItemsAr", [...serviceForm.details.audienceItemsAr, ""]);
-          else updateDetailsField("audienceItems", [...serviceForm.details.audienceItems, ""]);
-        }}>{isArabic ? "+ إضافة عنصر" : "+ Add item"}</button>
+
+      <div className="admin-bilingual-list-grid">
+        <div className="admin-bilingual-list-column">
+          <strong>Audience items (English)</strong>
+
+          {serviceForm.details.audienceItems.map((item, index) => (
+            <div className="admin-dynamic-row" key={`audience-en-${index}`}>
+              <input
+                dir="ltr"
+                value={item}
+                onChange={(event) => updateDetailsList(
+                  "audienceItems",
+                  index,
+                  event.target.value
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateDetailsField(
+                  "audienceItems",
+                  serviceForm.details.audienceItems.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateDetailsField(
+              "audienceItems",
+              [...serviceForm.details.audienceItems, ""]
+            )}
+          >
+            + Add English item
+          </button>
+        </div>
+
+        <div className="admin-bilingual-list-column">
+          <strong>عناصر الفئة المستهدفة (العربية)</strong>
+
+          {serviceForm.details.audienceItemsAr.map((item, index) => (
+            <div className="admin-dynamic-row" key={`audience-ar-${index}`}>
+              <input
+                dir="rtl"
+                value={item}
+                onChange={(event) => updateDetailsList(
+                  "audienceItemsAr",
+                  index,
+                  event.target.value
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateDetailsField(
+                  "audienceItemsAr",
+                  serviceForm.details.audienceItemsAr.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateDetailsField(
+              "audienceItemsAr",
+              [...serviceForm.details.audienceItemsAr, ""]
+            )}
+          >
+            + إضافة عنصر عربي
+          </button>
+        </div>
       </div>
     </div>
 
+    {/* What's Included */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "ماذا تشمل الخدمة؟" : "What's Included"}</h3>
-      <div className="admin-details-grid">
-        <label>{isArabic ? "عنوان القسم" : "Section title"}
-          <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.details.includedTitleAr : serviceForm.details.includedTitle}
-            onChange={(event) => isArabic ? updateDetailsField("includedTitleAr", event.target.value) : updateDetailsField("includedTitle", event.target.value)} />
+      <h3>What's Included / ماذا تشمل الخدمة؟</h3>
+
+      <div className="admin-bilingual-grid">
+        <label>Section title (English)
+          <input
+            dir="ltr"
+            value={serviceForm.details.includedTitle}
+            onChange={(event) => updateDetailsField("includedTitle", event.target.value)}
+          />
         </label>
-        <label>{isArabic ? "الوصف" : "Description"}
-          <textarea dir={isArabic ? "rtl" : "ltr"}
-            value={isArabic ? serviceForm.details.includedDescriptionAr : serviceForm.details.includedDescription}
-            onChange={(event) => isArabic ? updateDetailsField("includedDescriptionAr", event.target.value) : updateDetailsField("includedDescription", event.target.value)} />
+
+        <label>عنوان القسم (العربية)
+          <input
+            dir="rtl"
+            value={serviceForm.details.includedTitleAr}
+            onChange={(event) => updateDetailsField("includedTitleAr", event.target.value)}
+          />
+        </label>
+
+        <label>Description (English)
+          <textarea
+            dir="ltr"
+            value={serviceForm.details.includedDescription}
+            onChange={(event) => updateDetailsField("includedDescription", event.target.value)}
+          />
+        </label>
+
+        <label>الوصف (العربية)
+          <textarea
+            dir="rtl"
+            value={serviceForm.details.includedDescriptionAr}
+            onChange={(event) => updateDetailsField("includedDescriptionAr", event.target.value)}
+          />
         </label>
       </div>
-      <div className="admin-points-field">
-        {(isArabic ? serviceForm.details.includedItemsAr : serviceForm.details.includedItems).map((item, index) => (
-          <div className="admin-dynamic-row" key={`included-${isArabic ? "ar" : "en"}-${index}`}>
-            <input dir={isArabic ? "rtl" : "ltr"} value={item}
-              onChange={(event) => updateDetailsList(isArabic ? "includedItemsAr" : "includedItems", index, event.target.value)} />
-            <button type="button" className="admin-icon-button" onClick={() => {
-              if (isArabic) updateDetailsField("includedItemsAr", serviceForm.details.includedItemsAr.filter((_, i) => i !== index));
-              else updateDetailsField("includedItems", serviceForm.details.includedItems.filter((_, i) => i !== index));
-            }}><X size={16} /></button>
-          </div>
-        ))}
-        <button type="button" className="admin-secondary-button" onClick={() => {
-          if (isArabic) updateDetailsField("includedItemsAr", [...serviceForm.details.includedItemsAr, ""]);
-          else updateDetailsField("includedItems", [...serviceForm.details.includedItems, ""]);
-        }}>{isArabic ? "+ إضافة عنصر" : "+ Add item"}</button>
+
+      <div className="admin-bilingual-list-grid">
+        <div className="admin-bilingual-list-column">
+          <strong>Included items (English)</strong>
+
+          {serviceForm.details.includedItems.map((item, index) => (
+            <div className="admin-dynamic-row" key={`included-en-${index}`}>
+              <input
+                dir="ltr"
+                value={item}
+                onChange={(event) => updateDetailsList(
+                  "includedItems",
+                  index,
+                  event.target.value
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateDetailsField(
+                  "includedItems",
+                  serviceForm.details.includedItems.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateDetailsField(
+              "includedItems",
+              [...serviceForm.details.includedItems, ""]
+            )}
+          >
+            + Add English item
+          </button>
+        </div>
+
+        <div className="admin-bilingual-list-column">
+          <strong>العناصر المشمولة (العربية)</strong>
+
+          {serviceForm.details.includedItemsAr.map((item, index) => (
+            <div className="admin-dynamic-row" key={`included-ar-${index}`}>
+              <input
+                dir="rtl"
+                value={item}
+                onChange={(event) => updateDetailsList(
+                  "includedItemsAr",
+                  index,
+                  event.target.value
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateDetailsField(
+                  "includedItemsAr",
+                  serviceForm.details.includedItemsAr.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateDetailsField(
+              "includedItemsAr",
+              [...serviceForm.details.includedItemsAr, ""]
+            )}
+          >
+            + إضافة عنصر عربي
+          </button>
+        </div>
       </div>
     </div>
 
+    {/* How It Works */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "خطوات تقديم الخدمة" : "How It Works"}</h3>
-      <div className="admin-details-grid">
-        <label>{isArabic ? "عنوان القسم" : "Section title"}
-          <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.details.processTitleAr : serviceForm.details.processTitle}
-            onChange={(event) => isArabic ? updateDetailsField("processTitleAr", event.target.value) : updateDetailsField("processTitle", event.target.value)} />
+      <h3>How It Works / خطوات تقديم الخدمة</h3>
+
+      <div className="admin-bilingual-grid">
+        <label>Section title (English)
+          <input
+            dir="ltr"
+            value={serviceForm.details.processTitle}
+            onChange={(event) => updateDetailsField("processTitle", event.target.value)}
+          />
         </label>
-        <label>{isArabic ? "الوصف" : "Description"}
-          <textarea dir={isArabic ? "rtl" : "ltr"}
-            value={isArabic ? serviceForm.details.processDescriptionAr : serviceForm.details.processDescription}
-            onChange={(event) => isArabic ? updateDetailsField("processDescriptionAr", event.target.value) : updateDetailsField("processDescription", event.target.value)} />
+
+        <label>عنوان القسم (العربية)
+          <input
+            dir="rtl"
+            value={serviceForm.details.processTitleAr}
+            onChange={(event) => updateDetailsField("processTitleAr", event.target.value)}
+          />
+        </label>
+
+        <label>Description (English)
+          <textarea
+            dir="ltr"
+            value={serviceForm.details.processDescription}
+            onChange={(event) => updateDetailsField("processDescription", event.target.value)}
+          />
+        </label>
+
+        <label>الوصف (العربية)
+          <textarea
+            dir="rtl"
+            value={serviceForm.details.processDescriptionAr}
+            onChange={(event) => updateDetailsField("processDescriptionAr", event.target.value)}
+          />
         </label>
       </div>
+
       {serviceForm.details.steps.map((step, index) => (
         <div className="admin-nested-editor" key={`step-${index}`}>
           <div className="admin-panel-heading">
-            <strong>{isArabic ? `الخطوة ` : `Step ${index + 1}`}</strong>
-            <button type="button" className="admin-icon-button" onClick={() => updateDetailsField("steps", serviceForm.details.steps.filter((_, i) => i !== index))}><X size={16} /></button>
+            <strong>Step {index + 1} / الخطوة {index + 1}</strong>
+
+            <button
+              type="button"
+              className="admin-icon-button"
+              onClick={() => updateDetailsField(
+                "steps",
+                serviceForm.details.steps.filter((_, i) => i !== index)
+              )}
+            >
+              <X size={16} />
+            </button>
           </div>
-          <div className="admin-details-grid">
-            <label>{isArabic ? "العنوان" : "Title"}
-              <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? step.titleAr : step.title}
-                onChange={(event) => isArabic ? updateStep(index, "titleAr", event.target.value) : updateStep(index, "title", event.target.value)} />
+
+          <div className="admin-bilingual-grid">
+            <label>Step title (English)
+              <input
+                dir="ltr"
+                value={step.title}
+                onChange={(event) => updateStep(index, "title", event.target.value)}
+              />
             </label>
-            <label>{isArabic ? "الوصف" : "Description"}
-              <textarea dir={isArabic ? "rtl" : "ltr"} value={isArabic ? step.descriptionAr : step.description}
-                onChange={(event) => isArabic ? updateStep(index, "descriptionAr", event.target.value) : updateStep(index, "description", event.target.value)} />
+
+            <label>عنوان الخطوة (العربية)
+              <input
+                dir="rtl"
+                value={step.titleAr}
+                onChange={(event) => updateStep(index, "titleAr", event.target.value)}
+              />
+            </label>
+
+            <label>Description (English)
+              <textarea
+                dir="ltr"
+                value={step.description}
+                onChange={(event) => updateStep(index, "description", event.target.value)}
+              />
+            </label>
+
+            <label>الوصف (العربية)
+              <textarea
+                dir="rtl"
+                value={step.descriptionAr}
+                onChange={(event) => updateStep(index, "descriptionAr", event.target.value)}
+              />
             </label>
           </div>
         </div>
       ))}
-      <button type="button" className="admin-secondary-button" onClick={() => updateDetailsField("steps", [...serviceForm.details.steps, { title: "", description: "", titleAr: "", descriptionAr: "" }])}>
-        {isArabic ? "+ إضافة خطوة" : "+ Add step"}
+
+      <button
+        type="button"
+        className="admin-secondary-button"
+        onClick={() => updateDetailsField("steps", [
+          ...serviceForm.details.steps,
+          { title: "", description: "", titleAr: "", descriptionAr: "" }
+        ])}
+      >
+        + Add step / إضافة خطوة
       </button>
     </div>
 
+    {/* FAQs */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "الأسئلة الشائعة" : "Frequently Asked Questions"}</h3>
-      <div className="admin-details-grid">
-        <label>{isArabic ? "عنوان القسم" : "Section title"}
-          <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.details.faqTitleAr : serviceForm.details.faqTitle}
-            onChange={(event) => isArabic ? updateDetailsField("faqTitleAr", event.target.value) : updateDetailsField("faqTitle", event.target.value)} />
+      <h3>Frequently Asked Questions / الأسئلة الشائعة</h3>
+
+      <div className="admin-bilingual-grid">
+        <label>Section title (English)
+          <input
+            dir="ltr"
+            value={serviceForm.details.faqTitle}
+            onChange={(event) => updateDetailsField("faqTitle", event.target.value)}
+          />
         </label>
-        <label>{isArabic ? "الوصف" : "Description"}
-          <textarea dir={isArabic ? "rtl" : "ltr"}
-            value={isArabic ? serviceForm.details.faqDescriptionAr : serviceForm.details.faqDescription}
-            onChange={(event) => isArabic ? updateDetailsField("faqDescriptionAr", event.target.value) : updateDetailsField("faqDescription", event.target.value)} />
+
+        <label>عنوان القسم (العربية)
+          <input
+            dir="rtl"
+            value={serviceForm.details.faqTitleAr}
+            onChange={(event) => updateDetailsField("faqTitleAr", event.target.value)}
+          />
+        </label>
+
+        <label>Description (English)
+          <textarea
+            dir="ltr"
+            value={serviceForm.details.faqDescription}
+            onChange={(event) => updateDetailsField("faqDescription", event.target.value)}
+          />
+        </label>
+
+        <label>الوصف (العربية)
+          <textarea
+            dir="rtl"
+            value={serviceForm.details.faqDescriptionAr}
+            onChange={(event) => updateDetailsField("faqDescriptionAr", event.target.value)}
+          />
         </label>
       </div>
+
       {serviceForm.details.faqs.map((faq, index) => (
         <div className="admin-nested-editor" key={`faq-${index}`}>
           <div className="admin-panel-heading">
-            <strong>{isArabic ? `السؤال ` : `Question ${index + 1}`}</strong>
-            <button type="button" className="admin-icon-button" onClick={() => updateDetailsField("faqs", serviceForm.details.faqs.filter((_, i) => i !== index))}><X size={16} /></button>
+            <strong>Question {index + 1} / السؤال {index + 1}</strong>
+
+            <button
+              type="button"
+              className="admin-icon-button"
+              onClick={() => updateDetailsField(
+                "faqs",
+                serviceForm.details.faqs.filter((_, i) => i !== index)
+              )}
+            >
+              <X size={16} />
+            </button>
           </div>
-          <div className="admin-details-grid">
-            <label>{isArabic ? "السؤال" : "Question"}
-              <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? faq.questionAr : faq.question}
-                onChange={(event) => isArabic ? updateFaq(index, "questionAr", event.target.value) : updateFaq(index, "question", event.target.value)} />
+
+          <div className="admin-bilingual-grid">
+            <label>Question (English)
+              <input
+                dir="ltr"
+                value={faq.question}
+                onChange={(event) => updateFaq(index, "question", event.target.value)}
+              />
             </label>
-            <label>{isArabic ? "الإجابة" : "Answer"}
-              <textarea dir={isArabic ? "rtl" : "ltr"} value={isArabic ? faq.answerAr : faq.answer}
-                onChange={(event) => isArabic ? updateFaq(index, "answerAr", event.target.value) : updateFaq(index, "answer", event.target.value)} />
+
+            <label>السؤال (العربية)
+              <input
+                dir="rtl"
+                value={faq.questionAr}
+                onChange={(event) => updateFaq(index, "questionAr", event.target.value)}
+              />
+            </label>
+
+            <label>Answer (English)
+              <textarea
+                dir="ltr"
+                value={faq.answer}
+                onChange={(event) => updateFaq(index, "answer", event.target.value)}
+              />
+            </label>
+
+            <label>الإجابة (العربية)
+              <textarea
+                dir="rtl"
+                value={faq.answerAr}
+                onChange={(event) => updateFaq(index, "answerAr", event.target.value)}
+              />
             </label>
           </div>
         </div>
       ))}
-      <button type="button" className="admin-secondary-button" onClick={() => updateDetailsField("faqs", [...serviceForm.details.faqs, { question: "", answer: "", questionAr: "", answerAr: "" }])}>
-        {isArabic ? "+ إضافة سؤال" : "+ Add FAQ"}
+
+      <button
+        type="button"
+        className="admin-secondary-button"
+        onClick={() => updateDetailsField("faqs", [
+          ...serviceForm.details.faqs,
+          { question: "", answer: "", questionAr: "", answerAr: "" }
+        ])}
+      >
+        + Add FAQ / إضافة سؤال
       </button>
     </div>
-    <div className="admin-form-actions">
+<div className="admin-form-actions">
       <button type="button" className="admin-secondary-button" onClick={() => setShowServiceForm(false)}>{t.cancel}</button>
       <button type="submit" className="admin-primary-button">{t.save}</button>
     </div>
