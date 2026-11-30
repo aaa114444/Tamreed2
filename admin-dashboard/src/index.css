@@ -2808,3 +2808,138 @@ html[dir="rtl"] .admin-login-input input {
   }
 }
 
+
+/* =========================================================
+   ARTICLE EDITOR — LAYOUT AND MEASUREMENT CORRECTION
+========================================================= */
+
+/* Consistent sizing */
+.articles-studio,
+.articles-studio * {
+  box-sizing: border-box;
+}
+
+/* All form controls must fill their available width */
+.articles-studio > form input,
+.articles-studio > form textarea,
+.articles-studio > form select {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* URL slug and cover image: aligned vertical fields */
+.articles-studio > form > div:nth-child(2) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px !important;
+}
+
+.articles-studio > form > div:nth-child(2) > div {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.articles-studio > form > div:nth-child(2) label {
+  display: block;
+  width: 100%;
+  margin-bottom: 9px;
+}
+
+.articles-studio > form > div:nth-child(2) input {
+  min-height: 48px;
+}
+
+/* Title, excerpt and article content: full-width rows */
+.articles-studio > form > div:nth-child(4) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 24px !important;
+  width: 100%;
+  min-width: 0;
+}
+
+.articles-studio > form > div:nth-child(4) > div {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.articles-studio > form > div:nth-child(4) > div > label {
+  display: block;
+  width: 100%;
+  margin-bottom: 9px;
+}
+
+.articles-studio > form > div:nth-child(4) input {
+  min-height: 50px;
+}
+
+.articles-studio > form > div:nth-child(4) textarea:not(.min-h-\[420px\]) {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* Writing and preview: two balanced columns */
+.articles-studio > form > div:nth-child(4) .grid.gap-4 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: 22px !important;
+  width: 100%;
+  min-width: 0;
+}
+
+.articles-studio > form > div:nth-child(4) .grid.gap-4 > div {
+  width: 100%;
+  min-width: 0;
+}
+
+.articles-studio > form > div:nth-child(4) textarea.min-h-\[420px\],
+.articles-studio > form > div:nth-child(4) .prose {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  min-height: 580px !important;
+}
+
+/* Keep the preview from forcing an oversized layout */
+.articles-studio > form > div:nth-child(4) .prose {
+  overflow-wrap: anywhere;
+}
+
+/* Better section spacing */
+.articles-studio > form {
+  width: 100%;
+  min-width: 0;
+}
+
+.articles-studio > form > div:nth-child(2),
+.articles-studio > form > div:nth-child(4),
+.articles-studio > form > section {
+  min-width: 0;
+}
+
+/* Tablet and mobile */
+@media (max-width: 900px) {
+  .articles-studio > form > div:nth-child(2) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .articles-studio > form > div:nth-child(4) .grid.gap-4 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .articles-studio > form > div:nth-child(4) textarea.min-h-\[420px\],
+  .articles-studio > form > div:nth-child(4) .prose {
+    min-height: 420px !important;
+  }
+}
+
