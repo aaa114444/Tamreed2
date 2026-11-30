@@ -1,6 +1,8 @@
-import { apiRequest } from "./apiClient";
+﻿import { apiRequest } from "./apiClient";
 
 export interface PublicWebsiteSettings {
+  phoneNumber: string;
+  whatsAppNumber: string;
   homeHeroImageUrl: string | null;
 }
 
