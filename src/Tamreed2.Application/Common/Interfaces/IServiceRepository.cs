@@ -1,4 +1,4 @@
-﻿using Tamreed2.Domain.Services;
+using Tamreed2.Domain.Services;
 
 namespace Tamreed2.Application.Common.Interfaces;
 
@@ -9,6 +9,9 @@ public interface IServiceRepository
         CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Service>> GetAllAsync(
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Service>> GetAllIncludingInactiveAsync(
         CancellationToken cancellationToken);
 
     Task AddAsync(

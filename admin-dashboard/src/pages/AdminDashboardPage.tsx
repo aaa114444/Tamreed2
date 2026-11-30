@@ -19,6 +19,7 @@ import {
   RefreshCw,
 
   Search,
+  Settings,
   Users,
   X,
 } from "lucide-react";
@@ -26,6 +27,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import ArticlesManagement from "../components/admin/ArticlesManagement";
 import SEOPerformance from "../components/admin/SEOPerformance";
+import WebsiteSettingsManagement from "../components/admin/WebsiteSettingsManagement";
 import {
   getAllBookings,
   updateBookingStatus,
@@ -52,7 +54,7 @@ import type {
   CallbackRequestStatus,
 } from "../types/callbackRequest";
 
-type DashboardTab = "overview" | "bookings" | "services" | "customers" | "callbackRequests" | "articles" | "seo";
+type DashboardTab = "overview" | "bookings" | "services" | "customers" | "callbackRequests" | "articles" | "seo" | "settings";
 type BookingFilter = "all" | "pending" | "confirmed" | "inprogress" | "completed" | "cancelled";
 function createEmptyServiceForm(): SaveServiceRequest {
   return {
@@ -105,6 +107,7 @@ const translations = {
     customers: "Customers",
     callbackRequests: "Callback Requests",
     articles: "Articles",
+    websiteSettings: "Website Settings",
     seoPerformance: "SEO & Performance",
     manageArticles: "Manage articles",
     manageCallbackRequests: "Manage callback requests",
@@ -198,6 +201,7 @@ const translations = {
     customers: "العملاء",
     callbackRequests: "\u0637\u0644\u0628\u0627\u062a \u0645\u0639\u0627\u0648\u062f\u0629 \u0627\u0644\u0627\u062a\u0635\u0627\u0644",
     articles: "\u0627\u0644\u0645\u0642\u0627\u0644\u0627\u062a",
+    websiteSettings: "إعدادات الموقع",
     seoPerformance: "SEO \u0648\u0627\u0644\u0623\u062f\u0627\u0621",
     manageArticles: "\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0645\u0642\u0627\u0644\u0627\u062a",
     manageCallbackRequests: "\u0625\u062f\u0627\u0631\u0629 \u0637\u0644\u0628\u0627\u062a \u0645\u0639\u0627\u0648\u062f\u0629 \u0627\u0644\u0627\u062a\u0635\u0627\u0644",
@@ -710,6 +714,9 @@ export default function AdminDashboardPage() {
           <button className={activeTab === "articles" ? "active" : ""} onClick={() => setActiveTab("articles")}>
             <BookOpen size={18} /> {t.articles}
           </button>
+          <button className={activeTab === "settings" ? "active" : ""} onClick={() => setActiveTab("settings")}>
+            <Settings size={18} /> {t.websiteSettings}
+          </button>
           <button className={activeTab === "seo" ? "active" : ""} onClick={() => setActiveTab("seo")}>
             <Activity size={18} /> {t.seoPerformance}
           </button>
@@ -725,7 +732,7 @@ export default function AdminDashboardPage() {
         <header className="admin-topbar">
           <div>
             <span className="admin-eyebrow">CARE PLUS / ADMIN</span>
-            <h1>{activeTab === "overview" ? t.overview : activeTab === "bookings" ? t.manageBookings : activeTab === "services" ? t.serviceManagement : activeTab === "customers" ? t.manageCustomers : activeTab === "callbackRequests" ? t.manageCallbackRequests : activeTab === "articles" ? t.manageArticles : t.seoPerformance}</h1>
+            <h1>{activeTab === "overview" ? t.overview : activeTab === "bookings" ? t.manageBookings : activeTab === "services" ? t.serviceManagement : activeTab === "customers" ? t.manageCustomers : activeTab === "callbackRequests" ? t.manageCallbackRequests : activeTab === "articles" ? t.manageArticles : activeTab === "settings" ? t.websiteSettings : t.seoPerformance}</h1>
             <p>{t.subtitle}</p>
           </div>
 
@@ -1202,6 +1209,7 @@ export default function AdminDashboardPage() {
             )}
             {activeTab === "articles" && <ArticlesManagement />}
             {activeTab === "seo" && <SEOPerformance isArabic={isArabic} />}
+            {activeTab === "settings" && <WebsiteSettingsManagement isArabic={isArabic} />}
 
             {activeTab === "callbackRequests" && (
               <section className="admin-content">
@@ -1327,6 +1335,8 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+
 
 
 
