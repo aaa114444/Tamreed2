@@ -196,12 +196,12 @@ export default function ArticleDetailsPage() {
         <div className="container article-details-container">
           <Link to="/articles" className="article-back-link">
             {backArrow}
-            {isArabic ? "?????? ??? ????????" : "Back to articles"}
+            {isArabic ? "العودة إلى المقالات" : "Back to articles"}
           </Link>
 
           {loading && (
             <div className="articles-state">
-              {isArabic ? "???? ????? ??????..." : "Loading article..."}
+              {isArabic ? "جارٍ تحميل المقال..." : "Loading article..."}
             </div>
           )}
 
@@ -209,15 +209,15 @@ export default function ArticleDetailsPage() {
             <div className="articles-state">
               <BookOpen size={38} />
               <h1>
-                {isArabic ? "?????? ??? ?????" : "Article not found"}
+                {isArabic ? "المقال غير موجود" : "Article not found"}
               </h1>
               <p>
                 {isArabic
-                  ? "?? ???? ?????? ??? ????? ?? ?? ??? ??????."
+                  ? "قد يكون هذا المقال غير منشور أو لم يعد متاحًا."
                   : "This article may be unpublished or is no longer available."}
               </p>
               <Link to="/articles" className="button button-dark">
-                {isArabic ? "??? ???? ????????" : "Browse articles"}
+                {isArabic ? "تصفح المقالات" : "Browse articles"}
               </Link>
             </div>
           )}
@@ -226,16 +226,16 @@ export default function ArticleDetailsPage() {
             <div className="articles-state articles-error">
               <h1>
                 {isArabic
-                  ? "???? ????? ??????"
+                  ? "تعذر تحميل هذا المقال"
                   : "Unable to load this article"}
               </h1>
               <p>
                 {isArabic
-                  ? "???? ???????? ??? ???? ??????."
+                  ? "يرجى المحاولة مرة أخرى لاحقًا."
                   : "Please try again later."}
               </p>
               <Link to="/articles" className="button button-dark">
-                {isArabic ? "?????? ??? ????????" : "Back to articles"}
+                {isArabic ? "العودة إلى المقالات" : "Back to articles"}
               </Link>
             </div>
           )}
@@ -246,7 +246,7 @@ export default function ArticleDetailsPage() {
                 <span className="articles-eyebrow">
                   <BookOpen size={16} />
                   {isArabic
-                    ? "????? ??? ??? ??????"
+                    ? "مكتبة كير بلس الصحية"
                     : "CARE PLUS HEALTH LIBRARY"}
                 </span>
 
@@ -288,7 +288,7 @@ export default function ArticleDetailsPage() {
                 <Link to="/articles" className="article-read-more">
                   {backArrow}
                   {isArabic
-                    ? "?????? ?? ????????"
+                    ? "اكتشف المزيد من المقالات"
                     : "Explore more articles"}
                 </Link>
               </div>

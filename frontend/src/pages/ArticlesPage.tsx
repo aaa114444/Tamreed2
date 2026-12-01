@@ -72,16 +72,16 @@ export default function ArticlesPage() {
           <div className="container">
             <span className="articles-eyebrow">
               <BookOpen size={16} />
-              {isArabic ? "????? ??? ??? ??????" : "CARE PLUS HEALTH LIBRARY"}
+              {isArabic ? "مكتبة كير بلس الصحية" : "CARE PLUS HEALTH LIBRARY"}
             </span>
 
             <h1>
-              {isArabic ? "???????? ???????? ??????" : "Health insights for better living"}
+              {isArabic ? "معلومات صحية لحياة أفضل" : "Health insights for better living"}
             </h1>
 
             <p>
               {isArabic
-                ? "????? ?????? ?????? ?????? ??? ??????? ??? ???????? ??????."
+                ? "اكتشف مقالات مفيدة ونصائح عملية ومعلومات صحية لك ولعائلتك."
                 : "Explore helpful articles, practical advice, and healthcare insights for you and your family."}
             </p>
           </div>
@@ -91,7 +91,7 @@ export default function ArticlesPage() {
           <div className="container">
             {loading && (
               <div className="articles-state">
-                {isArabic ? "???? ????? ????????..." : "Loading articles..."}
+                {isArabic ? "جارٍ تحميل المقالات..." : "Loading articles..."}
               </div>
             )}
 
@@ -99,19 +99,19 @@ export default function ArticlesPage() {
               <div className="articles-state articles-error">
                 <h2>
                   {isArabic
-                    ? "???? ????? ????????"
+                    ? "تعذر تحميل المقالات"
                     : "Unable to load articles"}
                 </h2>
                 <p>
                   {isArabic
-                    ? "???? ???????? ??? ???? ??????."
+                    ? "يرجى المحاولة مرة أخرى لاحقًا."
                     : "Please try again later."}
                 </p>
                 <button
                   className="button button-dark"
                   onClick={() => window.location.reload()}
                 >
-                  {isArabic ? "????? ????????" : "Try again"}
+                  {isArabic ? "إعادة المحاولة" : "Try again"}
                 </button>
               </div>
             )}
@@ -121,12 +121,12 @@ export default function ArticlesPage() {
                 <BookOpen size={34} />
                 <h2>
                   {isArabic
-                    ? "?? ???? ?????? ?????? ??????"
+                    ? "لا توجد مقالات منشورة حتى الآن"
                     : "No articles published yet"}
                 </h2>
                 <p>
                   {isArabic
-                    ? "????? ???????? ??????? ??? ??????."
+                    ? "ستظهر المقالات الجديدة هنا قريبًا."
                     : "New articles will appear here soon."}
                 </p>
               </div>
@@ -192,7 +192,7 @@ export default function ArticlesPage() {
                           to={`/articles/${encodeURIComponent(article.slug)}`}
                           className="article-read-more"
                         >
-                          {isArabic ? "???? ??????" : "Read article"}
+                          {isArabic ? "اقرأ المقال" : "Read article"}
                           <Arrow size={16} />
                         </Link>
                       </div>
