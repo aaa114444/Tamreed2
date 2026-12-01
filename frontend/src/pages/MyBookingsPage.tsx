@@ -8,6 +8,8 @@ import {
   CalendarDays,
   MapPin,
   FileText,
+  ClipboardList,
+  Clock3,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -116,140 +118,268 @@ export default function MyBookingsPage() {
     return "pending";
   }
 
+  const bookingCount = bookings.length;
+
   return (
-    <section className="auth-section">
-      <div className="auth-card bookings-card">
-        <Link to="/" className="auth-back-link">
-          <BackArrow size={16} />
-          {t("auth.backHome")}
-        </Link>
+    <main
+      className="my-bookings-page"
+      dir={isArabic ? "rtl" : "ltr"}
+    >
+      <div className="my-bookings-container">
+        <div className="my-bookings-topbar">
+          <Link to="/" className="my-bookings-brand">
+            <span className="my-bookings-brand-icon">
+              <HeartPulse size={25} strokeWidth={2.2} />
+            </span>
 
-        <div className="auth-brand">
-          <span className="brand-symbol">
-            <HeartPulse size={26} />
-          </span>
-          <span className="brand-copy">
-            <strong>{t("brand")}</strong>
-            <small>{t("brandTagline")}</small>
-          </span>
+            <span className="my-bookings-brand-copy">
+              <strong>{t("brand")}</strong>
+              <small>{t("brandTagline")}</small>
+            </span>
+          </Link>
+
+          <Link to="/" className="my-bookings-back-link">
+            <BackArrow size={17} />
+            <span>{t("auth.backHome")}</span>
+          </Link>
         </div>
 
-        <div className="auth-heading">
-          <span className="eyebrow">
-            <span className="eyebrow-line" />
-            CARE PLUS
-          </span>
-          <h1>{t("myBookings.title")}</h1>
-          <p>{t("myBookings.description")}</p>
-        </div>
+        <section className="my-bookings-hero">
+          <div className="my-bookings-hero-copy">
+            <span className="my-bookings-eyebrow">
+              <span className="my-bookings-eyebrow-dot" />
+              {isArabic ? "بوابة العملاء" : "CUSTOMER PORTAL"}
+            </span>
 
-        <div className="bookings-toolbar">
-          <span>
-            {isArabic
-              ? `${bookings.length} طلب حجز`
-              : `${bookings.length} booking${bookings.length === 1 ? "" : "s"}`}
-          </span>
+            <h1>{t("myBookings.title")}</h1>
 
-          <button
-            type="button"
-            className="bookings-refresh-button"
-            onClick={() => void loadBookings(true)}
-            disabled={loading || refreshing}
-          >
-            <RefreshCw
-              size={16}
-              className={refreshing ? "refresh-spinning" : ""}
-            />
-            {isArabic ? "تحديث" : "Refresh"}
-          </button>
-        </div>
+            <p>{t("myBookings.description")}</p>
+          </div>
 
-        {loading && (
-          <p className="services-message">
-            {t("myBookings.loading")}
-          </p>
-        )}
+          <div className="my-bookings-summary">
+            <div className="my-bookings-summary-icon">
+              <ClipboardList size={23} />
+            </div>
 
-        {error && (
-          <div className="auth-error" role="alert">
-            {error}
+            <div className="my-bookings-summary-copy">
+              <span>
+                {isArabic ? "إجمالي الحجوزات" : "TOTAL BOOKINGS"}
+              </span>
+
+              <strong>{bookingCount}</strong>
+
+              <small>
+                {isArabic
+                  ? "حجوزاتك المسجلة"
+                  : "Your submitted bookings"}
+              </small>
+            </div>
+          </div>
+        </section>
+
+        <section className="my-bookings-content">
+          <div className="my-bookings-section-heading">
+            <div>
+              <h2>
+                {isArabic ? "حجوزاتك" : "Your appointments"}
+              </h2>
+
+              <p>
+                {isArabic
+                  ? "تابع تفاصيل ومواعيد طلبات الحجز الخاصة بك."
+                  : "Review the details and schedules of your bookings."}
+              </p>
+            </div>
+
             <button
               type="button"
-              className="bookings-error-retry"
+              className="my-bookings-refresh"
               onClick={() => void loadBookings(true)}
+              disabled={loading || refreshing}
+              aria-label={isArabic ? "تحديث الحجوزات" : "Refresh bookings"}
             >
-              {isArabic ? "حاول مرة أخرى" : "Try again"}
+              <RefreshCw
+                size={17}
+                className={refreshing ? "my-bookings-spinning" : ""}
+              />
+
+              <span>
+                {refreshing
+                  ? (isArabic ? "جارٍ التحديث..." : "Refreshing...")
+                  : (isArabic ? "تحديث الحجوزات" : "Refresh bookings")}
+              </span>
             </button>
           </div>
-        )}
 
-        {!loading && !error && bookings.length === 0 && (
-          <div className="booking-empty">
-            <CalendarDays size={38} />
-            <p>{t("myBookings.empty")}</p>
-            <Link
-              to="/#services"
-              className="button button-primary auth-submit"
-            >
-              {t("myBookings.viewServices")}
-            </Link>
-          </div>
-        )}
+          {loading && (
+            <div className="my-bookings-state" role="status">
+              <span className="my-bookings-loader" />
+              <p>{t("myBookings.loading")}</p>
+            </div>
+          )}
 
-        {!loading && !error && bookings.length > 0 && (
-          <div className="bookings-list">
-            {bookings.map((booking) => {
-              const address = [
-                booking.street,
-                booking.buildingNumber,
-                booking.apartmentNumber,
-                booking.district,
-                booking.city,
-              ]
-                .filter(Boolean)
-                .join(", ");
+          {error && !loading && (
+            <div className="my-bookings-error" role="alert">
+              <div className="my-bookings-error-copy">
+                <strong>
+                  {isArabic ? "تعذر تحميل الحجوزات" : "We couldn't load your bookings"}
+                </strong>
+                <p>{error}</p>
+              </div>
 
-              return (
-                <article className="booking-item" key={booking.id}>
-                  <div className="booking-item-heading">
-                    <h3>{getServiceName(booking.serviceId)}</h3>
-                    <span className={`booking-status status-${getStatusClass(booking.status)}`}>
-                      {getStatusLabel(booking.status)}
-                    </span>
-                  </div>
+              <button
+                type="button"
+                onClick={() => void loadBookings(true)}
+                disabled={refreshing}
+              >
+                <RefreshCw
+                  size={16}
+                  className={refreshing ? "my-bookings-spinning" : ""}
+                />
+                {isArabic ? "إعادة المحاولة" : "Try again"}
+              </button>
+            </div>
+          )}
 
-                  <div className="booking-detail">
-                    <CalendarDays size={16} />
-                    <span>{t("myBookings.date")}</span>
-                    <strong>{formatDate(booking.scheduledAtUtc)}</strong>
-                  </div>
+          {!loading && !error && bookings.length === 0 && (
+            <div className="my-bookings-empty">
+              <div className="my-bookings-empty-icon">
+                <CalendarDays size={34} />
+              </div>
 
-                  <div className="booking-detail">
-                    <MapPin size={16} />
-                    <span>{t("myBookings.address")}</span>
-                    <strong>{address}</strong>
-                  </div>
+              <h3>
+                {isArabic ? "لا توجد حجوزات حتى الآن" : "No bookings yet"}
+              </h3>
 
-                  {booking.notes && (
-                    <div className="booking-detail">
-                      <FileText size={16} />
-                      <span>{t("myBookings.notes")}</span>
-                      <strong>{booking.notes}</strong>
+              <p>{t("myBookings.empty")}</p>
+
+              <Link
+                to="/#services"
+                className="my-bookings-primary-link"
+              >
+                {t("myBookings.viewServices")}
+                <BackArrow size={17} />
+              </Link>
+            </div>
+          )}
+
+          {!loading && !error && bookings.length > 0 && (
+            <div className="my-bookings-list">
+              {bookings.map((booking, index) => {
+                const address = [
+                  booking.street,
+                  booking.buildingNumber,
+                  booking.apartmentNumber,
+                  booking.district,
+                  booking.city,
+                ]
+                  .filter(Boolean)
+                  .join(", ");
+
+                return (
+                  <article
+                    className="my-bookings-card"
+                    key={booking.id}
+                  >
+                    <div className="my-bookings-card-top">
+                      <div className="my-bookings-card-title">
+                        <span className="my-bookings-card-number">
+                          {isArabic
+                            ? `الحجز ${index + 1}`
+                            : `BOOKING ${String(index + 1).padStart(2, "0")}`}
+                        </span>
+
+                        <h3>{getServiceName(booking.serviceId)}</h3>
+                      </div>
+
+                      <span
+                        className={`my-bookings-status my-bookings-status-${getStatusClass(booking.status)}`}
+                      >
+                        <span className="my-bookings-status-dot" />
+                        {getStatusLabel(booking.status)}
+                      </span>
                     </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        )}
 
-        {!loading && (
-          <Link to="/#services" className="bookings-explore-link">
-            {t("myBookings.viewServices")}
-            <BackArrow size={16} />
-          </Link>
-        )}
+                    <div className="my-bookings-card-divider" />
+
+                    <div className="my-bookings-details">
+                      <div className="my-bookings-detail">
+                        <span className="my-bookings-detail-icon">
+                          <CalendarDays size={19} />
+                        </span>
+
+                        <div>
+                          <span className="my-bookings-detail-label">
+                            {t("myBookings.date")}
+                          </span>
+
+                          <strong>{formatDate(booking.scheduledAtUtc)}</strong>
+                        </div>
+                      </div>
+
+                      <div className="my-bookings-detail">
+                        <span className="my-bookings-detail-icon">
+                          <MapPin size={19} />
+                        </span>
+
+                        <div>
+                          <span className="my-bookings-detail-label">
+                            {t("myBookings.address")}
+                          </span>
+
+                          <strong>
+                            {address || (isArabic ? "لم يتم تحديد العنوان" : "No address provided")}
+                          </strong>
+                        </div>
+                      </div>
+
+                      {booking.notes && (
+                        <div className="my-bookings-detail my-bookings-detail-notes">
+                          <span className="my-bookings-detail-icon">
+                            <FileText size={19} />
+                          </span>
+
+                          <div>
+                            <span className="my-bookings-detail-label">
+                              {t("myBookings.notes")}
+                            </span>
+
+                            <strong>{booking.notes}</strong>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {!loading && !error && bookings.length > 0 && (
+            <div className="my-bookings-bottom">
+              <div className="my-bookings-bottom-icon">
+                <Clock3 size={19} />
+              </div>
+
+              <p>
+                {isArabic
+                  ? "يمكنك العودة إلى هذه الصفحة في أي وقت لمتابعة حجوزاتك."
+                  : "You can return to this page anytime to review your bookings."}
+              </p>
+
+              <Link to="/#services">
+                {isArabic ? "استكشف الخدمات" : "Explore services"}
+                <BackArrow size={15} />
+              </Link>
+            </div>
+          )}
+        </section>
+
+        <footer className="my-bookings-footer">
+          <span>{t("brand")} · {isArabic ? "رعايتك تهمنا" : "Your care matters"}</span>
+          <Link to="/">{isArabic ? "الصفحة الرئيسية" : "Home"}</Link>
+        </footer>
       </div>
-    </section>
+    </main>
   );
 }
