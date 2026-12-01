@@ -1,9 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /login
-Disallow: /register
-Disallow: /my-bookings
-Disallow: /booking
 
 Sitemap: https://tamreed2-bu6l.vercel.app/sitemap.xml
