@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   FileText,
@@ -494,6 +494,114 @@ export default function ArticlesManagement() {
             </div>
           </div>
 
+          <section className="space-y-5">
+            <div>
+              <h3 className="text-lg font-bold text-slate-900">Article content</h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Complete both language versions. Both will be saved together.
+              </p>
+            </div>
+
+            <div className="grid gap-5 xl:grid-cols-2">
+              <div className="space-y-4 rounded-xl border border-slate-200 p-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-slate-900">English</h4>
+                  <span className="text-xs font-semibold text-slate-500">EN</span>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Article title (English) *</label>
+                  <input
+                    className={inputClass}
+                    dir="ltr"
+                    value={form.title}
+                    onChange={(event) => updateField("title", event.target.value)}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Excerpt (English)</label>
+                  <textarea
+                    className={inputClass}
+                    rows={3}
+                    dir="ltr"
+                    value={form.excerpt}
+                    onChange={(event) => updateField("excerpt", event.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <label className={labelClass}>Article content (English) *</label>
+                    <span className="text-xs text-slate-400">
+                      {countWords(form.content)} words
+                    </span>
+                  </div>
+                  <textarea
+                    className={`${inputClass} min-h-[420px] font-mono text-sm leading-7`}
+                    dir="ltr"
+                    value={form.content}
+                    onChange={(event) => updateField("content", event.target.value)}
+                    placeholder={"## Section heading\n\nWrite your English article in Markdown..."}
+                    required
+                  />
+                  <p className="mt-2 text-xs text-slate-500">
+                    Supports headings, paragraphs, lists, links, and images.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-4 rounded-xl border border-slate-200 p-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-slate-900">العربية</h4>
+                  <span className="text-xs font-semibold text-slate-500">AR</span>
+                </div>
+
+                <div>
+                  <label className={labelClass}>عنوان المقال (بالعربية) *</label>
+                  <input
+                    className={inputClass}
+                    dir="rtl"
+                    value={form.titleAr}
+                    onChange={(event) => updateField("titleAr", event.target.value)}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>المقدمة المختصرة (بالعربية)</label>
+                  <textarea
+                    className={inputClass}
+                    rows={3}
+                    dir="rtl"
+                    value={form.excerptAr}
+                    onChange={(event) => updateField("excerptAr", event.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <label className={labelClass}>محتوى المقال (بالعربية) *</label>
+                    <span className="text-xs text-slate-400">
+                      {countWords(form.contentAr)} كلمة
+                    </span>
+                  </div>
+                  <textarea
+                    className={`${inputClass} min-h-[420px] text-sm leading-7`}
+                    dir="rtl"
+                    value={form.contentAr}
+                    onChange={(event) => updateField("contentAr", event.target.value)}
+                    placeholder={"## عنوان القسم\n\nاكتب محتوى المقال بصيغة Markdown..."}
+                    required
+                  />
+                  <p className="mt-2 text-xs text-slate-500" dir="rtl">
+                    يدعم العناوين والفقرات والقوائم والروابط والصور.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
           <section className="seo-studio">
             <div className="seo-studio-header">
               <div>
@@ -676,25 +784,57 @@ export default function ArticlesManagement() {
             </div>
           </section>
 
-          <div className="flex flex-wrap gap-3">
-            <div className="relative min-w-[220px] flex-1">
-              <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="articles-library-toolbar">
+            <div className="articles-search-field">
+              <Search
+                size={19}
+                className="articles-search-icon"
+                aria-hidden="true"
+              />
+
               <input
-                className={`${inputClass} pl-10`}
+                className="articles-search-input"
+                type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search articles..."
+                placeholder="Search by article title or URL..."
+                aria-label="Search articles by title or URL"
               />
+
+              {search && (
+                <button
+                  type="button"
+                  className="articles-search-clear"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear article search"
+                  title="Clear search"
+                >
+                  <X size={17} />
+                </button>
+              )}
             </div>
-            <select
-              className={`${inputClass} w-auto min-w-[150px]`}
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-            >
-              <option value="all">All statuses</option>
-              <option value="draft">Drafts</option>
-              <option value="published">Published</option>
-            </select>
+
+            <label className="articles-status-filter">
+              <span>Publication status</span>
+              <select
+                className="articles-status-select"
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+                aria-label="Filter articles by publication status"
+              >
+                <option value="all">All statuses</option>
+                <option value="draft">Drafts</option>
+                <option value="published">Published</option>
+              </select>
+            </label>
+
+            <div className="articles-results-count" aria-live="polite">
+              <strong>{filteredArticles.length}</strong>
+              <span>
+                {filteredArticles.length === 1 ? "article" : "articles"}
+                {" "}shown
+              </span>
+            </div>
           </div>
 
           {loading ? (
@@ -731,7 +871,7 @@ export default function ArticlesManagement() {
                     <div className="articles-card-language">
                       <Globe size={13} />
                       <span>English</span>
-                      <span className="articles-language-divider">�</span>
+                      <span className="articles-language-divider">ï¿½</span>
                       <span>???????</span>
                     </div>
 
@@ -786,3 +926,4 @@ export default function ArticlesManagement() {
     </div>
   );
 }
+
