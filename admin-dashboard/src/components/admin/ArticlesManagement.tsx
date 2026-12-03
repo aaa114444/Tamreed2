@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   FileText,
@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Globe,
+  MoreVertical,
 } from "lucide-react";
 import {
   createArticle,
@@ -850,75 +851,74 @@ export default function ArticlesManagement() {
               </p>
             </div>
           ) : (
-            <div className="articles-library-grid">
-              {filteredArticles.map((article) => (
-                <article key={article.id} className="articles-library-card">
-                  <div className="articles-card-cover">
-                    {article.coverImageUrl ? (
-                      <img src={resolveApiUrl(article.coverImageUrl)} alt="" loading="lazy" />
-                    ) : (
-                      <div className="articles-card-placeholder">
-                        <FileText size={30} />
-                        <span>Article cover</span>
-                      </div>
-                    )}
-                    <span className={`articles-card-status ${article.status.toLowerCase() === "published" ? "is-published" : "is-draft"}`}>
-                      {article.status}
-                    </span>
-                  </div>
-
-                  <div className="articles-card-content">
-                    <div className="articles-card-language">
-                      <Globe size={13} />
-                      <span>English</span>
-                      <span className="articles-language-divider">ï¿½</span>
-                      <span>???????</span>
-                    </div>
-
-                    <h3 className="articles-card-title">{article.title || "Untitled article"}</h3>
-                    <p className="articles-card-title-ar" dir="rtl">
-                      {article.titleAr || "???? ?????"}
-                    </p>
-
-                    <p className="articles-card-excerpt">
-                      {article.excerpt || article.excerptAr || "No excerpt added yet."}
-                    </p>
-
-                    <div className="articles-card-meta">
-                      <span>/{article.slug}</span>
-                      <span>
-                        Updated {new Date(article.updatedAtUtc).toLocaleDateString()}
-                      </span>
-                    </div>
-
-                    <div className="articles-card-actions">
-                      <button
-                        type="button"
-                        onClick={() => startEdit(article)}
-                        className="articles-card-edit"
-                      >
-                        <Pencil size={14} /> Edit article
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handlePublish(article)}
-                        className="articles-card-publish"
-                      >
-                        {article.status.toLowerCase() === "published" ? "Unpublish" : "Publish"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDelete(article)}
-                        className="articles-card-delete"
-                        aria-label="Delete article"
-                        title="Delete article"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
+                        <div className="articles-compact-table-wrap">
+              <table className="articles-compact-table">
+                <thead>
+                  <tr>
+                    <th>Article</th>
+                    <th>Slug</th>
+                    <th>Status</th>
+                    <th>Last updated</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredArticles.map((article) => (
+                    <tr key={article.id}>
+                      <td>
+                        <div className="articles-table-primary">
+                          {article.coverImageUrl ? (
+                            <img
+                              src={resolveApiUrl(article.coverImageUrl)}
+                              alt=""
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="articles-table-placeholder">
+                              <FileText size={17} />
+                            </span>
+                          )}
+                          <div>
+                            <strong>{article.title || "Untitled article"}</strong>
+                            <span dir="rtl">{article.titleAr || "—"}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span className="articles-table-slug">/{article.slug}</span></td>
+                      <td>
+                        <span className={`articles-card-status ${article.status.toLowerCase() === "published" ? "is-published" : "is-draft"}`}>
+                          {article.status}
+                        </span>
+                      </td>
+                      <td>{new Date(article.updatedAtUtc).toLocaleDateString()}</td>
+                      <td>
+                        <div className="admin-row-menu">
+                          <button type="button" className="admin-row-menu-trigger"
+                            aria-label="Article actions" title="Actions"
+                            popoverTarget={`article-actions-${article.id}`}>
+                            <MoreVertical size={18} />
+                          </button>
+                          <div id={`article-actions-${article.id}`} className="admin-row-menu-panel" popover="auto">
+                            <button type="button" popoverTarget={`article-actions-${article.id}`} popoverTargetAction="hide"
+                              onClick={() => startEdit(article)}>
+                              <Pencil size={14} /> Edit article
+                            </button>
+                            <button type="button" popoverTarget={`article-actions-${article.id}`} popoverTargetAction="hide"
+                              onClick={() => void handlePublish(article)}>
+                              {article.status.toLowerCase() === "published" ? "Unpublish" : "Publish"}
+                            </button>
+                            <button type="button" className="is-danger"
+                              popoverTarget={`article-actions-${article.id}`} popoverTargetAction="hide"
+                              onClick={() => void handleDelete(article)}>
+                              <Trash2 size={14} /> Delete
+                            </button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </>
@@ -926,4 +926,5 @@ export default function ArticlesManagement() {
     </div>
   );
 }
+
 

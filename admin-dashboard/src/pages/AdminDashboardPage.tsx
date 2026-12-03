@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Activity,
+  Info,
   ArrowLeft,
   ArrowRight,
   CalendarDays,
@@ -12,7 +13,6 @@ import {
   Clock3,
   LayoutDashboard,
   LogOut,
-  MapPin,
   Package,
   PhoneCall,
   Plus,
@@ -22,6 +22,7 @@ import {
   Settings,
   Users,
   X,
+  MoreVertical,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -307,10 +308,10 @@ export default function AdminDashboardPage() {
   const [callbackRequests, setCallbackRequests] = useState<CallbackRequestResponse[]>([]);
   const [callbackLoading, setCallbackLoading] = useState(false);
   const [callbackUpdatingId, setCallbackUpdatingId] = useState<string | null>(null);
+  const [expandedCallbackId, setExpandedCallbackId] = useState<string | null>(null);
   const [customerSearch, setCustomerSearch] = useState("");
   const [expandedCustomerId, setExpandedCustomerId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [filter, setFilter] = useState<BookingFilter>("all");
@@ -320,9 +321,8 @@ export default function AdminDashboardPage() {
   const [serviceForm, setServiceForm] = useState<SaveServiceRequest>(createEmptyServiceForm());
   const [serviceImageUploading, setServiceImageUploading] = useState(false);
 
-  const loadDashboard = useCallback(async (refresh = false) => {
-    if (refresh) setRefreshing(true);
-    else setLoading(true);
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
 
     try {
       const [bookingData, serviceData, customerData] = await Promise.all([
@@ -338,7 +338,6 @@ export default function AdminDashboardPage() {
       setError(err instanceof Error ? err.message : t.error);
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, [t.error]);
 
@@ -501,7 +500,7 @@ export default function AdminDashboardPage() {
     try {
       await updateBookingStatus(id, action);
       setNotice(t.bookingUpdated);
-      await loadDashboard(true);
+      await loadDashboard();
     } catch (err) {
       setError(err instanceof Error ? err.message : t.error);
     }
@@ -646,7 +645,7 @@ export default function AdminDashboardPage() {
           ? "تم حذف الخدمة بنجاح."
           : "Service deleted successfully."
       );
-      await loadDashboard(true);
+      await loadDashboard();
     } catch (err) {
       setError(err instanceof Error ? err.message : t.error);
     }
@@ -669,7 +668,7 @@ export default function AdminDashboardPage() {
 
       setShowServiceForm(false);
       setEditingService(null);
-      await loadDashboard(true);
+      await loadDashboard();
     } catch (err) {
       setError(err instanceof Error ? err.message : t.error);
     } finally {
@@ -722,7 +721,7 @@ export default function AdminDashboardPage() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <Link to="/" className="admin-brand">
-          <span className="admin-brand-icon"><Activity size={23} /></span>
+          <span className="admin-brand-icon"><img src="/care-plus-logo.png" alt="Care Plus" /></span>
           <span><strong>CARE PLUS</strong><small>{t.dashboard}</small></span>
         </Link>
 
@@ -780,10 +779,6 @@ export default function AdminDashboardPage() {
               <span>{auth?.firstName?.charAt(0)?.toUpperCase() ?? "A"}</span>
               <div><strong>{auth?.firstName} {auth?.lastName}</strong><small>Administrator</small></div>
             </div>
-            <button className="admin-refresh" onClick={() => void loadDashboard(true)} disabled={refreshing}>
-              <RefreshCw size={16} className={refreshing ? "refresh-spinning" : ""} />
-              {t.refresh}
-            </button>
           </div>
         </header>
 
@@ -881,27 +876,63 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                {filteredBookings.length === 0 ? <div className="admin-empty">{t.noBookings}</div> : (
-                  <div className="admin-booking-grid">
-                    {filteredBookings.map((booking) => (
-                      <article className="admin-booking-card" key={booking.id}>
-                        <div className="admin-booking-card-top">
-                          <div><span className="admin-eyebrow">{booking.id.slice(0, 8).toUpperCase()}</span><h3>{serviceName(booking.serviceId)}</h3></div>
-                          <span className={`admin-status status-${statusClass(booking.status)}`}>{statusLabel(booking.status)}</span>
-                        </div>
-                        <div className="admin-booking-info">
-                          <div><CalendarDays size={16} /><span>{dateLabel(booking.scheduledAtUtc)}</span></div>
-                          <div><MapPin size={16} /><span>{[booking.street, booking.buildingNumber, booking.apartmentNumber, booking.district, booking.city].filter(Boolean).join(", ")}</span></div>
-                          <div><span className="admin-info-label">{t.phoneNumber}</span><span>{booking.phoneNumber}</span></div>
-                          <div><span className="admin-info-label">{t.customer}</span><span className="admin-customer-id">{booking.customerId}</span></div>
-                          {booking.notes && <div className="admin-booking-notes"><span className="admin-info-label">{isArabic ? "ملاحظات" : "Notes"}</span><p>{booking.notes}</p></div>}
-                        </div>
-                        <div className="admin-booking-actions">{bookingActions(booking)}</div>
-                      </article>
-                    ))}
+                {filteredBookings.length === 0 ? (
+                  <div className="admin-empty">{t.noBookings}</div>
+                ) : (
+                  <div className="admin-compact-table-wrap admin-bookings-table-wrap">
+                    <table className="admin-compact-table admin-bookings-table">
+                      <thead>
+                        <tr>
+                          <th>Booking</th>
+                          <th>{t.customer}</th>
+                          <th>Schedule</th>
+                          <th>Location</th>
+                          <th>Status</th>
+                          <th>{t.actions}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredBookings.map((booking) => (
+                          <tr key={booking.id}>
+                            <td>
+                              <div className="admin-table-primary">
+                                <strong>{serviceName(booking.serviceId)}</strong>
+                                <span>#{booking.id.slice(0, 8).toUpperCase()}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <div className="admin-table-primary">
+                                <strong>{booking.phoneNumber}</strong>
+                                <span className="admin-customer-id">{booking.customerId}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <div className="admin-booking-schedule">
+                                <CalendarDays size={15} />
+                                <span>{dateLabel(booking.scheduledAtUtc)}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <span className="admin-booking-address" title={[booking.street, booking.buildingNumber, booking.apartmentNumber, booking.district, booking.city].filter(Boolean).join(", ")}>
+                                {[booking.street, booking.buildingNumber, booking.apartmentNumber, booking.district, booking.city].filter(Boolean).join(", ") || "—"}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={`admin-status status-${statusClass(booking.status)}`}>
+                                {statusLabel(booking.status)}
+                              </span>
+                            </td>
+                            <td>
+                              <div className="admin-booking-table-actions">
+                                {bookingActions(booking)}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                )}
-              </section>
+                )}              </section>
             )}
 
             {activeTab === "services" && (
@@ -1630,88 +1661,79 @@ export default function AdminDashboardPage() {
                 {filteredCustomers.length === 0 ? (
                   <div className="admin-empty">{t.noCustomers}</div>
                 ) : (
-                  <div className="admin-services-grid">
-                    {filteredCustomers.map((customer) => (
-                      <article className="admin-service-card" key={customer.id}>
-                        <div className="admin-service-card-icon">
-                          <Users size={22} />
-                        </div>
-                        <span className={`admin-status status-${customer.isActive ? "confirmed" : "cancelled"}`}>
-                          {customer.isActive ? t.active : t.inactive}
-                        </span>
-                        <button
-                          className="admin-secondary-button"
-                          onClick={() => void handleCustomerStatus(customer)}
-                        >
-                          {customer.isActive ? t.deactivateCustomer : t.activateCustomer}
-                        </button>
-                        <h3>{customer.firstName} {customer.lastName}</h3>
-                        <p>{customer.email}</p>
+                  <div className="admin-compact-table-wrap">
+                    <table className="admin-compact-table">
+                      <thead>
+                        <tr>
+                          <th>Customer</th>
+                          <th>Status</th>
+                          <th>Bookings</th>
+                          <th>Registered</th>
+                          <th>Details</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      {filteredCustomers.map((customer) => {
+                        const customerBookings = bookings.filter(
+                          (booking) => booking.customerId === customer.id
+                        );
+                        const completedBookings = customerBookings.filter(
+                          (booking) => booking.status.toLowerCase() === "completed"
+                        ).length;
 
-                        <div className="admin-customer-stats">
-                          <div>
-                            <span>{t.totalCustomerBookings}</span>
-                            <strong>{bookings.filter((b) => b.customerId === customer.id).length}</strong>
-                          </div>
-                          <div>
-                            <span>{t.completedCustomerBookings}</span>
-                            <strong>{bookings.filter((b) => b.customerId === customer.id && b.status.toLowerCase() === "completed").length}</strong>
-                          </div>
-                          <div>
-                            <span>{t.cancelledCustomerBookings}</span>
-                            <strong>{bookings.filter((b) => b.customerId === customer.id && b.status.toLowerCase() === "cancelled").length}</strong>
-                          </div>
-                        </div>
-
-                        <button
-                          className="admin-secondary-button"
-                          onClick={() => setExpandedCustomerId(
-                            expandedCustomerId === customer.id ? null : customer.id
-                          )}
-                        >
-                          <CalendarDays size={15} />
-                          {expandedCustomerId === customer.id ? t.hideHistory : t.viewHistory}
-                          ({bookings.filter((booking) => booking.customerId === customer.id).length})
-                        </button>
-
-                        {expandedCustomerId === customer.id && (
-                          <div className="admin-customer-history">
-                            <h4>{t.bookingHistory}</h4>
-                            {bookings
-                              .filter((booking) => booking.customerId === customer.id)
-                              .sort((a, b) => new Date(b.createdAtUtc).getTime() - new Date(a.createdAtUtc).getTime())
-                              .map((booking) => (
-                                <div className="admin-customer-history-item" key={booking.id}>
-                                  <strong>{serviceName(booking.serviceId)}</strong>
-                                  <span className={`admin-status status-${statusClass(booking.status)}`}>
-                                    {statusLabel(booking.status)}
-                                  </span>
-                                  <p>{dateLabel(booking.scheduledAtUtc)}</p>
-                                  <p>{[booking.street, booking.buildingNumber, booking.district, booking.city].filter(Boolean).join(", ")}</p>
-                                  <p>{t.phoneNumber}: {booking.phoneNumber}</p>
+                        return (
+                          <tbody key={customer.id}>
+                            <tr>
+                              <td>
+                                <div className="admin-table-primary">
+                                  <strong>{customer.firstName} {customer.lastName}</strong>
+                                  <span>{customer.email}</span>
                                 </div>
-                              ))}
-                            {bookings.filter((booking) => booking.customerId === customer.id).length === 0 && (
-                              <p>{t.noCustomerBookings}</p>
-                            )}
-                          </div>
-                        )}
-                        <div className="admin-booking-info">
-                          <div>
-                            <span className="admin-info-label">{t.registered}</span>
-                            <span>{dateLabel(customer.createdAtUtc)}</span>
-                          </div>
-                          <div>
-                            <span className="admin-info-label">{t.lastLogin}</span>
-                            <span>{customer.lastLoginAtUtc ? dateLabel(customer.lastLoginAtUtc) : t.never}</span>
-                          </div>
-                          <div>
-                            <span className="admin-info-label">ID</span>
-                            <span className="admin-customer-id">{customer.id}</span>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
+                              </td>
+                              <td>
+                                <span className={`admin-status status-${customer.isActive ? "confirmed" : "cancelled"}`}>
+                                  {customer.isActive ? t.active : t.inactive}
+                                </span>
+                              </td>
+                              <td>
+                                <strong>{customerBookings.length}</strong>
+                                <span className="admin-table-muted">
+                                  {completedBookings} {t.completedCustomerBookings.toLowerCase()}
+                                </span>
+                              </td>
+                              <td>{dateLabel(customer.createdAtUtc)}</td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="admin-table-details"
+                                  onClick={() => setExpandedCustomerId(
+                                    expandedCustomerId === customer.id ? null : customer.id
+                                  )}
+                                >
+                                  <Info size={15} />
+                                  {expandedCustomerId === customer.id ? "Hide details" : "View details"}
+                                </button>
+                              </td>
+                              <td>
+                                <div className="admin-row-menu">
+                                  <button type="button" className="admin-row-menu-trigger"
+                                    aria-label="Customer actions" title="Actions"
+                                    popoverTarget={`customer-actions-${customer.id}`}>
+                                    <MoreVertical size={18} />
+                                  </button>
+                                  <div id={`customer-actions-${customer.id}`} className="admin-row-menu-panel" popover="auto">
+                                    <button type="button" popoverTarget={`customer-actions-${customer.id}`} popoverTargetAction="hide"
+                                      onClick={() => void handleCustomerStatus(customer)}>
+                                      {customer.isActive ? t.deactivateCustomer : t.activateCustomer}
+                                    </button>
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        );
+                      })}
+                    </table>
                   </div>
                 )}
               </section>
@@ -1728,18 +1750,6 @@ export default function AdminDashboardPage() {
                     <h2>{t.manageCallbackRequests}</h2>
                     <p>{callbackRequests.length} {t.callbackRequests.toLowerCase()}</p>
                   </div>
-
-                  <button
-                    className="admin-secondary-button"
-                    onClick={() => void loadCallbackRequests()}
-                    disabled={callbackLoading}
-                  >
-                    <RefreshCw
-                      size={16}
-                      className={callbackLoading ? "refresh-spinning" : ""}
-                    />
-                    {t.refresh}
-                  </button>
                 </div>
 
                 {callbackLoading ? (
@@ -1750,100 +1760,168 @@ export default function AdminDashboardPage() {
                 ) : callbackRequests.length === 0 ? (
                   <div className="admin-empty">{t.noCallbackRequests}</div>
                 ) : (
-                  <div className="admin-services-grid">
-                    {callbackRequests.map((request) => (
-                      <article
-                        className="admin-service-card callback-admin-card"
-                        key={request.id}
-                      >
-                        <div className="admin-service-card-icon">
-                          <PhoneCall size={22} />
-                        </div>
-
-                        <span className={`admin-status callback-status-${request.status.toLowerCase()}`}>
-                          {request.status === "New"
-                            ? isArabic ? "\u062c\u062f\u064a\u062f" : "New"
-                            : request.status === "Contacted"
-                              ? isArabic ? "\u062a\u0645 \u0627\u0644\u062a\u0648\u0627\u0635\u0644" : "Contacted"
-                              : isArabic ? "\u0645\u0643\u062a\u0645\u0644" : "Completed"}
-                        </span>
-
-                        <h3>{request.name}</h3>
-
-                        <p>
-                          <strong>{t.callbackPhone}: </strong>
-                          <a href={`tel:${request.mobileNumber}`}>
-                            {request.mobileNumber}
-                          </a>
-                        </p>
-
-                        <div className="callback-admin-details">
-                          <div>
-                            <span className="admin-info-label">
-                              {t.callbackServices}
-                            </span>
-                            <p>{request.servicesNeeded.join(", ")}</p>
-                          </div>
-
-                          <div>
-                            <span className="admin-info-label">
-                              {t.callbackDate}
-                            </span>
-                            <p>
-                              {new Date(request.createdAtUtc).toLocaleString(
-                                isArabic ? "ar-EG" : "en-GB"
-                              )}
-                            </p>
-                          </div>
-
-                          {request.message && (
-                            <div>
-                              <span className="admin-info-label">
-                                {t.callbackMessage}
-                              </span>
-                              <p>{request.message}</p>
-                            </div>
-                          )}
-                        </div>
-
-                        {request.status !== "Completed" && (
-                          <div className="callback-admin-actions">
-                            {request.status === "New" && (
-                              <button
-                                className="admin-secondary-button"
-                                onClick={() =>
-                                  void handleCallbackStatus(request.id, "Contacted")
-                                }
-                                disabled={callbackUpdatingId === request.id}
-                              >
-                                {t.markContacted}
-                              </button>
-                            )}
-
-                            <button
-                              className="admin-primary-button"
-                              onClick={() =>
-                                void handleCallbackStatus(request.id, "Completed")
-                              }
-                              disabled={callbackUpdatingId === request.id}
-                            >
-                              <Check size={15} />
-                              {t.markCompleted}
-                            </button>
-                          </div>
-                        )}
-                      </article>
-                    ))}
-                  </div>
+                  <div className="admin-compact-table-wrap">
+  <table className="admin-compact-table">
+    <thead>
+      <tr>
+        <th>{t.callbackName}</th>
+        <th>{t.callbackPhone}</th>
+        <th>{t.callbackServices}</th>
+        <th>{t.callbackDate}</th>
+        <th>Status</th>
+        <th>Details</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {callbackRequests.map((request) => (
+        <Fragment key={request.id}>
+          <tr key={request.id}>
+            <td><strong>{request.name}</strong></td>
+            <td><a href={`tel:${request.mobileNumber}`}>{request.mobileNumber}</a></td>
+            <td>{request.servicesNeeded.join(", ")}</td>
+            <td>{new Date(request.createdAtUtc).toLocaleDateString(isArabic ? "ar-EG" : "en-GB")}</td>
+            <td>
+              <span className={`admin-status callback-status-${request.status.toLowerCase()}`}>
+                {request.status === "New"
+                  ? isArabic ? "\u062c\u062f\u064a\u062f" : "New"
+                  : request.status === "Contacted"
+                    ? isArabic ? "\u062a\u0645 \u0627\u0644\u062a\u0648\u0627\u0635\u0644" : "Contacted"
+                    : isArabic ? "\u0645\u0643\u062a\u0645\u0644" : "Completed"}
+              </span>
+            </td>
+            <td>
+              <button
+                type="button"
+                className="admin-row-details-button"
+                aria-label="View request details"
+                title="View request details"
+                onClick={() => setExpandedCallbackId(expandedCallbackId === request.id ? null : request.id)}
+              >
+                <Info size={16} />
+              </button>
+            </td>
+            <td>
+              <div className="admin-row-menu">
+                <button type="button" className="admin-row-menu-trigger"
+                  aria-label="Callback request actions" title="Actions"
+                  popoverTarget={`callback-actions-${request.id}`}>
+                  <MoreVertical size={18} />
+                </button>
+                <div id={`callback-actions-${request.id}`} className="admin-row-menu-panel" popover="auto">
+                  {request.status === "New" && (
+                    <button type="button" popoverTarget={`callback-actions-${request.id}`} popoverTargetAction="hide"
+                      disabled={callbackUpdatingId === request.id}
+                      onClick={() => void handleCallbackStatus(request.id, "Contacted")}>
+                      {t.markContacted}
+                    </button>
+                  )}
+                  {request.status !== "Completed" && (
+                    <button type="button" popoverTarget={`callback-actions-${request.id}`} popoverTargetAction="hide"
+                      disabled={callbackUpdatingId === request.id}
+                      onClick={() => void handleCallbackStatus(request.id, "Completed")}>
+                      <Check size={14} /> {t.markCompleted}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </td>
+          </tr>
+        </Fragment>
+      ))}
+    </tbody>
+  </table>
+</div>
                 )}
               </section>
             )}
+          {expandedCustomerId && (() => {
+            const customer = customers.find((item) => item.id === expandedCustomerId);
+            if (!customer) return null;
+            const customerBookings = bookings.filter((booking) => booking.customerId === customer.id);
+            const completedBookings = customerBookings.filter((booking) => booking.status.toLowerCase() === "completed").length;
+            const cancelledBookings = customerBookings.filter((booking) => booking.status.toLowerCase() === "cancelled").length;
+            return (
+              <div className="admin-detail-overlay" onClick={() => setExpandedCustomerId(null)}>
+                <section className="admin-detail-drawer" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+                  <div className="admin-detail-drawer-header">
+                    <div><span className="admin-eyebrow">CUSTOMER PROFILE</span><h2>{customer.firstName} {customer.lastName}</h2><p>{customer.email}</p></div>
+                    <button type="button" className="admin-detail-close" onClick={() => setExpandedCustomerId(null)} aria-label="Close"><X size={19} /></button>
+                  </div>
+                  <div className="admin-detail-drawer-body">
+                    <div className="admin-detail-stat-grid">
+                      <div><span>{t.totalCustomerBookings}</span><strong>{customerBookings.length}</strong></div>
+                      <div><span>{t.completedCustomerBookings}</span><strong>{completedBookings}</strong></div>
+                      <div><span>{t.cancelledCustomerBookings}</span><strong>{cancelledBookings}</strong></div>
+                    </div>
+                    <div className="admin-detail-section">
+                      <h3>Account information</h3>
+                      <div className="admin-detail-field"><span>{t.registered}</span><strong>{dateLabel(customer.createdAtUtc)}</strong></div>
+                      <div className="admin-detail-field"><span>{t.lastLogin}</span><strong>{customer.lastLoginAtUtc ? dateLabel(customer.lastLoginAtUtc) : t.never}</strong></div>
+                      <div className="admin-detail-field"><span>Status</span><strong>{customer.isActive ? t.active : t.inactive}</strong></div>
+                      <div className="admin-detail-field"><span>ID</span><strong>{customer.id}</strong></div>
+                    </div>
+                    <div className="admin-detail-section">
+                      <h3>{t.bookingHistory}</h3>
+                      {customerBookings.length === 0 ? <p>{t.noCustomerBookings}</p> : (
+                        <div className="admin-detail-history">
+                          {[...customerBookings].sort((a, b) => new Date(b.createdAtUtc).getTime() - new Date(a.createdAtUtc).getTime()).map((booking) => (
+                            <article className="admin-detail-history-item" key={booking.id}>
+                              <div className="admin-detail-history-top"><strong>{serviceName(booking.serviceId)}</strong><span className={`admin-status status-${statusClass(booking.status)}`}>{statusLabel(booking.status)}</span></div>
+                              <p>{dateLabel(booking.scheduledAtUtc)}</p>
+                              <p>{[booking.street, booking.buildingNumber, booking.district, booking.city].filter(Boolean).join(", ")}</p>
+                              <p>{t.phoneNumber}: {booking.phoneNumber}</p>
+                            </article>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              </div>
+            );
+          })()}
+
+          {expandedCallbackId && (() => {
+            const request = callbackRequests.find((item) => item.id === expandedCallbackId);
+            if (!request) return null;
+            return (
+              <div className="admin-detail-overlay" onClick={() => setExpandedCallbackId(null)}>
+                <section className="admin-detail-drawer" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+                  <div className="admin-detail-drawer-header">
+                    <div><span className="admin-eyebrow">CALLBACK REQUEST</span><h2>{request.name}</h2><p>{request.mobileNumber}</p></div>
+                    <button type="button" className="admin-detail-close" onClick={() => setExpandedCallbackId(null)} aria-label="Close"><X size={19} /></button>
+                  </div>
+                  <div className="admin-detail-drawer-body">
+                    <div className="admin-detail-section">
+                      <h3>Request information</h3>
+                      <div className="admin-detail-field"><span>{t.callbackDate}</span><strong>{new Date(request.createdAtUtc).toLocaleString(isArabic ? "ar-EG" : "en-GB")}</strong></div>
+                      <div className="admin-detail-field"><span>Status</span><strong>{request.status}</strong></div>
+                      <div className="admin-detail-field"><span>{t.callbackServices}</span><strong>{request.servicesNeeded.join(", ") || "—"}</strong></div>
+                    </div>
+                    <div className="admin-detail-section"><h3>{t.callbackMessage}</h3><p className="admin-detail-message">{request.message || "—"}</p></div>
+                    <div className="admin-detail-drawer-actions">
+                      {request.status === "New" && <button type="button" className="admin-action admin-action-start" disabled={callbackUpdatingId === request.id} onClick={() => void handleCallbackStatus(request.id, "Contacted")}>{t.markContacted}</button>}
+                      {request.status !== "Completed" && <button type="button" className="admin-action admin-action-confirm" disabled={callbackUpdatingId === request.id} onClick={() => void handleCallbackStatus(request.id, "Completed")}><Check size={14} /> {t.markCompleted}</button>}
+                    </div>
+                  </div>
+                </section>
+              </div>
+            );
+          })()}
           </>
         )}
       </main>
     </div>
   );
 }
+
+
+
+
+
+
+
 
 
 
