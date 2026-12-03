@@ -69,7 +69,8 @@ public sealed class ArticlesController : ControllerBase
             request.Excerpt, request.ExcerptAr,
             request.Content, request.ContentAr,
             request.CoverImageUrl, request.SeoTitle, request.SeoTitleAr,
-            request.SeoDescription, request.SeoDescriptionAr),
+            request.SeoDescription, request.SeoDescriptionAr,
+            request.FocusKeyword, request.FocusKeywordAr),
             cancellationToken);
 
         return CreatedAtAction(
@@ -90,7 +91,8 @@ public sealed class ArticlesController : ControllerBase
             request.Excerpt, request.ExcerptAr,
             request.Content, request.ContentAr,
             request.CoverImageUrl, request.SeoTitle, request.SeoTitleAr,
-            request.SeoDescription, request.SeoDescriptionAr),
+            request.SeoDescription, request.SeoDescriptionAr,
+            request.FocusKeyword, request.FocusKeywordAr),
             cancellationToken);
 
         return updated ? NoContent() : NotFound();

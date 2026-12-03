@@ -12,6 +12,8 @@ export interface ArticleResponse {
   seoTitleAr: string;
   seoDescription: string;
   seoDescriptionAr: string;
+  focusKeyword: string;
+  focusKeywordAr: string;
   status: "Draft" | "Published" | string;
   createdAtUtc: string;
   updatedAtUtc: string;
@@ -31,4 +33,6 @@ export interface SaveArticleRequest {
   seoTitleAr: string | null;
   seoDescription: string | null;
   seoDescriptionAr: string | null;
+  focusKeyword: string | null;
+  focusKeywordAr: string | null;
 }

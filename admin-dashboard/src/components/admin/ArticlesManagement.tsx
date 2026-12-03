@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   FileText,
@@ -43,6 +43,8 @@ const emptyForm: SaveArticleRequest = {
   seoTitleAr: null,
   seoDescription: null,
   seoDescriptionAr: null,
+  focusKeyword: null,
+  focusKeywordAr: null,
 };
 
 function countWords(value: string): number {
@@ -133,6 +135,61 @@ function analyzeSeo(
   };
 }
 
+function getLocalizedSeoText(text: string, language: Language): string {
+  if (language === "en") return text;
+
+  const translations: Record<string, string> = {
+    "SEO title length (50?60 characters)": "طول عنوان SEO (من 50 إلى 60 حرفًا)",
+    "Meta description length (120?160 characters)": "طول الوصف التعريفي (من 120 إلى 160 حرفًا)",
+    "Focus keyword in title": "الكلمة المفتاحية في العنوان",
+    "Focus keyword in meta description": "الكلمة المفتاحية في الوصف التعريفي",
+    "Focus keyword in URL slug": "الكلمة المفتاحية في رابط المقال",
+    "Content has at least 300 words": "المحتوى يحتوي على 300 كلمة على الأقل",
+    "Content includes a heading": "المحتوى يحتوي على عنوان رئيسي",
+    "Content includes an H2 heading": "المحتوى يحتوي على عنوان فرعي H2",
+    "Cover image is uploaded": "تم رفع الصورة الرئيسية",
+    "Images in Markdown have alt text": "جميع الصور تحتوي على نص بديل",
+    "Content includes at least one link": "المحتوى يحتوي على رابط واحد على الأقل",
+    "Write a descriptive SEO title between 50 and 60 characters.": "اكتب عنوان SEO واضحًا يتراوح بين 50 و60 حرفًا.",
+    "Add a compelling summary between 120 and 160 characters.": "أضف وصفًا جذابًا يتراوح بين 120 و160 حرفًا.",
+    "Include your focus keyword naturally in the article title.": "أضف الكلمة المفتاحية بشكل طبيعي إلى عنوان المقال.",
+    "Mention your focus keyword in the search description.": "استخدم الكلمة المفتاحية في الوصف الذي يظهر في نتائج البحث.",
+    "Add the focus keyword to the article URL using hyphens.": "أضف الكلمة المفتاحية إلى رابط المقال مع استخدام الشرطات بين الكلمات.",
+    "Expand the article with useful, relevant information. Aim for at least 300 words.": "أضف معلومات مفيدة وذات صلة، واجعل المقال يحتوي على 300 كلمة على الأقل.",
+    "Add a Markdown heading to organize your article.": "أضف عنوانًا باستخدام تنسيق Markdown لتنظيم المقال.",
+    "Add at least one section heading using ##.": "أضف عنوانًا فرعيًا واحدًا على الأقل باستخدام ##.",
+    "Upload a cover image to make the article more engaging.": "ارفع صورة رئيسية تجعل المقال أكثر جاذبية.",
+    "Add descriptive alt text to every Markdown image.": "أضف نصًا بديلًا وصفيًا لكل صورة في المقال.",
+    "Include a relevant internal or external link.": "أضف رابطًا داخليًا أو خارجيًا ذا صلة بالمحتوى.",
+    "Review this item and improve the article.": "راجع هذه النقطة وحسّن محتوى المقال.",
+    "Overall SEO score": "نتيجة تحسين محركات البحث",
+    "Looking strong": "أداء ممتاز",
+    "Needs improvement": "يحتاج إلى تحسين",
+    "Needs attention": "يحتاج إلى مراجعة",
+    "Words in article": "عدد كلمات المقال",
+    "Recommended: 300+": "الموصى به: 300 كلمة أو أكثر",
+    "Completed checks": "الفحوصات المكتملة",
+    "Optimization criteria": "معايير التحسين",
+    "SEARCH APPEARANCE": "مظهر المقال في نتائج البحث",
+    "Google search preview": "معاينة نتيجة بحث Google",
+    "Live preview": "معاينة مباشرة",
+    "OPTIMIZATION CHECKLIST": "قائمة تحسين المقال",
+    "Recommendations": "التوصيات",
+    "Complete these improvements to strengthen your article.": "أكمل التحسينات التالية لرفع جودة المقال.",
+    "remaining": "متبقية",
+    "Passed": "مكتمل",
+    "To improve": "يحتاج إلى تحسين",
+    "FOCUS KEYWORD": "الكلمة المفتاحية الرئيسية",
+    "No focus keyword entered": "لم تتم إضافة كلمة مفتاحية",
+    "Used for on-page content analysis": "تُستخدم لتحليل محتوى المقال",
+    "Add a keyword above to enable keyword checks": "أضف كلمة مفتاحية لتفعيل فحوصات الكلمات المفتاحية",
+    "Your article title will appear here": "سيظهر عنوان المقال هنا",
+    "Your meta description will appear here. Write a useful summary that encourages readers to visit your article.": "سيظهر الوصف التعريفي هنا. اكتب ملخصًا مفيدًا يشجع القراء على زيارة المقال.",
+  };
+
+  return translations[text] || text;
+}
+
 function getSeoRecommendation(label: string): string {
   if (label.startsWith("SEO title length")) {
     return "Write a descriptive SEO title between 50 and 60 characters.";
@@ -181,7 +238,7 @@ export default function ArticlesManagement() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<SaveArticleRequest>(emptyForm);
   const [language, setLanguage] = useState<Language>("en");
-  const [keyword, setKeyword] = useState("");
+
   const [showForm, setShowForm] = useState(false);
 
   const loadArticles = useCallback(async () => {
@@ -218,8 +275,8 @@ export default function ArticlesManagement() {
   );
 
   const analysis = useMemo(
-    () => analyzeSeo(form, language, keyword),
-    [form, language, keyword],
+    () => analyzeSeo(form, language, language === "en" ? form.focusKeyword || "" : form.focusKeywordAr || ""),
+    [form, language],
   );
 
   function updateField<K extends keyof SaveArticleRequest>(
@@ -232,7 +289,7 @@ export default function ArticlesManagement() {
   function startCreate() {
     setEditingId(null);
     setForm(emptyForm);
-    setKeyword("");
+
     setLanguage("en");
     setShowForm(true);
     setNotice("");
@@ -254,8 +311,10 @@ export default function ArticlesManagement() {
       seoTitleAr: article.seoTitleAr || null,
       seoDescription: article.seoDescription || null,
       seoDescriptionAr: article.seoDescriptionAr || null,
+      focusKeyword: article.focusKeyword || null,
+      focusKeywordAr: article.focusKeywordAr || null,
     });
-    setKeyword("");
+
     setLanguage("en");
     setShowForm(true);
     setNotice("");
@@ -266,7 +325,7 @@ export default function ArticlesManagement() {
     setShowForm(false);
     setEditingId(null);
     setForm(emptyForm);
-    setKeyword("");
+
   }
 
   async function handleSave(event: React.FormEvent<HTMLFormElement>) {
@@ -349,6 +408,7 @@ export default function ArticlesManagement() {
     content: "content" | "contentAr";
     seoTitle: "seoTitle" | "seoTitleAr";
     seoDescription: "seoDescription" | "seoDescriptionAr";
+    focusKeyword: "focusKeyword" | "focusKeywordAr";
   } =
     language === "en"
       ? {
@@ -357,6 +417,7 @@ export default function ArticlesManagement() {
           content: "content",
           seoTitle: "seoTitle",
           seoDescription: "seoDescription",
+          focusKeyword: "focusKeyword",
         }
       : {
           title: "titleAr",
@@ -364,6 +425,7 @@ export default function ArticlesManagement() {
           content: "contentAr",
           seoTitle: "seoTitleAr",
           seoDescription: "seoDescriptionAr",
+          focusKeyword: "focusKeywordAr",
         };
 
   return (
@@ -615,6 +677,47 @@ export default function ArticlesManagement() {
               </span>
             </div>
 
+            <div className="space-y-5">
+              <div className="space-y-4 rounded-xl border border-slate-200 p-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-slate-900" dir="rtl">العربية</h4>
+                  <span className="text-xs font-semibold text-slate-500">AR</span>
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700" dir="rtl">عنوان SEO (بالعربية)</label>
+                  <input className={inputClass} dir="rtl" value={form.seoTitleAr || ""} onChange={(event) => updateField("seoTitleAr", event.target.value || null)} placeholder="أدخل عنوان SEO" />
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700" dir="rtl">وصف محركات البحث (بالعربية)</label>
+                  <textarea className={inputClass} rows={3} dir="rtl" value={form.seoDescriptionAr || ""} onChange={(event) => updateField("seoDescriptionAr", event.target.value || null)} placeholder="اكتب وصفًا مناسبًا لمحركات البحث" />
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700" dir="rtl">الكلمة المفتاحية (بالعربية)</label>
+                  <input className={inputClass} dir="rtl" value={form.focusKeywordAr || ""} onChange={(event) => updateField("focusKeywordAr", event.target.value || null)} placeholder="أدخل الكلمة المفتاحية الرئيسية" />
+                  <p className="mt-1 text-xs text-slate-500" dir="rtl">تُستخدم في قائمة فحص تحسين محركات البحث.</p>
+                </div>
+              </div>
+
+              <div className="space-y-4 rounded-xl border border-slate-200 p-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-slate-900">English</h4>
+                  <span className="text-xs font-semibold text-slate-500">EN</span>
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700">SEO title (English)</label>
+                  <input className={inputClass} dir="ltr" value={form.seoTitle || ""} onChange={(event) => updateField("seoTitle", event.target.value || null)} placeholder="Enter your SEO title" />
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700">Meta description (English)</label>
+                  <textarea className={inputClass} rows={3} dir="ltr" value={form.seoDescription || ""} onChange={(event) => updateField("seoDescription", event.target.value || null)} placeholder="Write a useful search description" />
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700">Focus keyword (English)</label>
+                  <input className={inputClass} dir="ltr" value={form.focusKeyword || ""} onChange={(event) => updateField("focusKeyword", event.target.value || null)} placeholder="Enter the main search phrase" />
+                  <p className="mt-1 text-xs text-slate-500">Used by the on-page SEO checklist.</p>
+                </div>
+              </div>
+            </div>
             <div className="seo-studio-overview">
               <div className="seo-score-card">
                 <div className="seo-score-ring">
@@ -635,13 +738,13 @@ export default function ArticlesManagement() {
                   </div>
                 </div>
                 <div>
-                  <span className="seo-score-caption">Overall SEO score</span>
+                  <span className="seo-score-caption">{getLocalizedSeoText("Overall SEO score", language)}</span>
                   <strong className="seo-score-status">
                     {analysis.score >= 80
-                      ? "Looking strong"
+                      ? getLocalizedSeoText("Looking strong", language)
                       : analysis.score >= 50
-                        ? "Needs improvement"
-                        : "Needs attention"}
+                        ? getLocalizedSeoText("Needs improvement", language)
+                        : getLocalizedSeoText("Needs attention", language)}
                   </strong>
                   <p>
                     {analysis.checks.filter((check) => check.passed).length} of {analysis.checks.length} checks passed
@@ -651,29 +754,29 @@ export default function ArticlesManagement() {
 
               <div className="seo-metric-card">
                 <span className="seo-metric-icon"><FileText size={18} /></span>
-                <span className="seo-metric-label">Words in article</span>
+                <span className="seo-metric-label">{getLocalizedSeoText("Words in article", language)}</span>
                 <strong>{analysis.words.toLocaleString()}</strong>
-                <span className="seo-metric-footnote">Recommended: 300+</span>
+                <span className="seo-metric-footnote">{getLocalizedSeoText("Recommended: 300+", language)}</span>
               </div>
 
               <div className="seo-metric-card">
                 <span className="seo-metric-icon"><CheckCircle2 size={18} /></span>
-                <span className="seo-metric-label">Completed checks</span>
+                <span className="seo-metric-label">{getLocalizedSeoText("Completed checks", language)}</span>
                 <strong>{analysis.checks.filter((check) => check.passed).length}/{analysis.checks.length}</strong>
-                <span className="seo-metric-footnote">Optimization criteria</span>
+                <span className="seo-metric-footnote">{getLocalizedSeoText("Optimization criteria", language)}</span>
               </div>
             </div>
 
             <div className="seo-search-preview">
               <div className="seo-section-heading">
                 <div>
-                  <span className="seo-studio-eyebrow">SEARCH APPEARANCE</span>
-                  <h4>Google search preview</h4>
+                  <span className="seo-studio-eyebrow">{getLocalizedSeoText("SEARCH APPEARANCE", language)}</span>
+                  <h4>{getLocalizedSeoText("Google search preview", language)}</h4>
                 </div>
-                <span className="seo-live-indicator"><span /> Live preview</span>
+                <span className="seo-live-indicator"><span /> {getLocalizedSeoText("Live preview", language)}</span>
               </div>
 
-              <div className="seo-google-result">
+              <div className="seo-google-result" dir={language === "ar" ? "rtl" : "ltr"}>
                 <div className="seo-google-site">
                   <span className="seo-google-favicon">T</span>
                   <div>
@@ -702,9 +805,9 @@ export default function ArticlesManagement() {
             <div className="seo-checks-section">
               <div className="seo-section-heading">
                 <div>
-                  <span className="seo-studio-eyebrow">OPTIMIZATION CHECKLIST</span>
-                  <h4>Recommendations</h4>
-                  <p>Complete these improvements to strengthen your article.</p>
+                  <span className="seo-studio-eyebrow">{getLocalizedSeoText("OPTIMIZATION CHECKLIST", language)}</span>
+                  <h4>{getLocalizedSeoText("Recommendations", language)}</h4>
+                  <p>{getLocalizedSeoText("Complete these improvements to strengthen your article.", language)}</p>
                 </div>
                 <span className="seo-check-count">
                   {analysis.checks.filter((check) => !check.passed).length} remaining
@@ -723,13 +826,13 @@ export default function ArticlesManagement() {
                         : <AlertCircle size={19} />}
                     </span>
                     <div className="seo-check-copy">
-                      <strong>{check.label}</strong>
+                      <strong>{getLocalizedSeoText(check.label, language)}</strong>
                       {!check.passed && (
-                        <p>{getSeoRecommendation(check.label)}</p>
+                        <p>{getLocalizedSeoText(getSeoRecommendation(check.label), language)}</p>
                       )}
                     </div>
                     <span className="seo-check-status">
-                      {check.passed ? "Passed" : "To improve"}
+                      {getLocalizedSeoText(check.passed ? "Passed" : "To improve", language)}
                     </span>
                   </div>
                 ))}
@@ -738,13 +841,13 @@ export default function ArticlesManagement() {
 
             <div className="seo-keyword-footer">
               <div>
-                <span className="seo-studio-eyebrow">FOCUS KEYWORD</span>
-                <strong>{keyword.trim() || "No focus keyword entered"}</strong>
+                <span className="seo-studio-eyebrow">{getLocalizedSeoText("FOCUS KEYWORD", language)}</span>
+                <strong>{(form[activeField.focusKeyword] || "").trim() || getLocalizedSeoText("No focus keyword entered", language)}</strong>
               </div>
               <span>
-                {keyword.trim()
-                  ? "Used for on-page content analysis"
-                  : "Add a keyword above to enable keyword checks"}
+                {(form[activeField.focusKeyword] || "").trim()
+                  ? getLocalizedSeoText("Used for on-page content analysis", language)
+                  : getLocalizedSeoText("Add a keyword above to enable keyword checks", language)}
               </span>
             </div>
           </section>

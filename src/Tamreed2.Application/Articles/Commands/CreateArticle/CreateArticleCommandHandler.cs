@@ -41,7 +41,9 @@ public sealed class CreateArticleCommandHandler
             request.SeoTitle,
             request.SeoTitleAr,
             request.SeoDescription,
-            request.SeoDescriptionAr);
+            request.SeoDescriptionAr,
+            request.FocusKeyword,
+            request.FocusKeywordAr);
 
         await _articleRepository.AddAsync(article, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

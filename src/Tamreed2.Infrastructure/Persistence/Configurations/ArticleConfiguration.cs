@@ -27,6 +27,8 @@ public sealed class ArticleConfiguration : IEntityTypeConfiguration<Article>
         builder.Property(article => article.SeoTitleAr).HasMaxLength(200).IsRequired();
         builder.Property(article => article.SeoDescription).HasMaxLength(500).IsRequired();
         builder.Property(article => article.SeoDescriptionAr).HasMaxLength(500).IsRequired();
+        builder.Property(article => article.FocusKeyword).HasMaxLength(200).IsRequired();
+        builder.Property(article => article.FocusKeywordAr).HasMaxLength(200).IsRequired();
 
         builder.Property(article => article.Status)
             .HasConversion<string>()

@@ -17,6 +17,8 @@ public sealed class Article : AggregateRoot
     public string SeoTitleAr { get; private set; } = string.Empty;
     public string SeoDescription { get; private set; } = string.Empty;
     public string SeoDescriptionAr { get; private set; } = string.Empty;
+    public string FocusKeyword { get; private set; } = string.Empty;
+    public string FocusKeywordAr { get; private set; } = string.Empty;
     public ArticleStatus Status { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
@@ -30,12 +32,14 @@ public sealed class Article : AggregateRoot
         string content, string contentAr,
         string? coverImageUrl,
         string? seoTitle, string? seoTitleAr,
-        string? seoDescription, string? seoDescriptionAr)
+        string? seoDescription, string? seoDescriptionAr,
+        string? focusKeyword, string? focusKeywordAr)
     {
         Update(
             title, titleAr, slug, excerpt, excerptAr,
             content, contentAr, coverImageUrl,
-            seoTitle, seoTitleAr, seoDescription, seoDescriptionAr);
+            seoTitle, seoTitleAr, seoDescription, seoDescriptionAr,
+            focusKeyword, focusKeywordAr);
 
         Status = ArticleStatus.Draft;
         CreatedAtUtc = DateTimeOffset.UtcNow;
@@ -48,12 +52,14 @@ public sealed class Article : AggregateRoot
         string content, string contentAr,
         string? coverImageUrl = null,
         string? seoTitle = null, string? seoTitleAr = null,
-        string? seoDescription = null, string? seoDescriptionAr = null)
+        string? seoDescription = null, string? seoDescriptionAr = null,
+        string? focusKeyword = null, string? focusKeywordAr = null)
     {
         return new Article(
             title, titleAr, slug, excerpt, excerptAr,
             content, contentAr, coverImageUrl,
-            seoTitle, seoTitleAr, seoDescription, seoDescriptionAr);
+            seoTitle, seoTitleAr, seoDescription, seoDescriptionAr,
+            focusKeyword, focusKeywordAr);
     }
 
     public void Update(
@@ -62,7 +68,8 @@ public sealed class Article : AggregateRoot
         string content, string contentAr,
         string? coverImageUrl,
         string? seoTitle, string? seoTitleAr,
-        string? seoDescription, string? seoDescriptionAr)
+        string? seoDescription, string? seoDescriptionAr,
+        string? focusKeyword = null, string? focusKeywordAr = null)
     {
         if (string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(titleAr))
             throw new DomainException("Article title is required in at least one language.");
@@ -93,6 +100,8 @@ public sealed class Article : AggregateRoot
         SeoTitleAr = (seoTitleAr ?? string.Empty).Trim();
         SeoDescription = (seoDescription ?? string.Empty).Trim();
         SeoDescriptionAr = (seoDescriptionAr ?? string.Empty).Trim();
+        FocusKeyword = (focusKeyword ?? string.Empty).Trim();
+        FocusKeywordAr = (focusKeywordAr ?? string.Empty).Trim();
         UpdatedAtUtc = DateTimeOffset.UtcNow;
     }
 
