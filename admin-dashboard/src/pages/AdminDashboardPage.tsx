@@ -1,8 +1,9 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Activity,
+  Info,
   ArrowLeft,
   ArrowRight,
   CalendarDays,
@@ -12,20 +13,22 @@ import {
   Clock3,
   LayoutDashboard,
   LogOut,
-  MapPin,
   Package,
   PhoneCall,
   Plus,
   RefreshCw,
 
   Search,
+  Settings,
   Users,
   X,
+  MoreVertical,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 import ArticlesManagement from "../components/admin/ArticlesManagement";
 import SEOPerformance from "../components/admin/SEOPerformance";
+import WebsiteSettingsManagement from "../components/admin/WebsiteSettingsManagement";
 import {
   getAllBookings,
   updateBookingStatus,
@@ -36,8 +39,10 @@ import {
   deleteService,
   getServices,
   updateService,
+  uploadServiceImage,
   type SaveServiceRequest,
 } from "../services/serviceService";
+import { resolveApiUrl } from "../services/apiClient";
 
 import type { BookingResponse } from "../types/booking";
 import { getCustomers, setCustomerActiveStatus } from "../services/customerService";
@@ -52,7 +57,7 @@ import type {
   CallbackRequestStatus,
 } from "../types/callbackRequest";
 
-type DashboardTab = "overview" | "bookings" | "services" | "customers" | "callbackRequests" | "articles" | "seo";
+type DashboardTab = "overview" | "bookings" | "services" | "customers" | "callbackRequests" | "articles" | "seo" | "settings";
 type BookingFilter = "all" | "pending" | "confirmed" | "inprogress" | "completed" | "cancelled";
 function createEmptyServiceForm(): SaveServiceRequest {
   return {
@@ -64,6 +69,7 @@ function createEmptyServiceForm(): SaveServiceRequest {
     nameAr: "",
     descriptionAr: "",
     pointsAr: [],
+    imageUrl: null,
     details: {
       aboutTitle: "",
       aboutText: "",
@@ -105,6 +111,7 @@ const translations = {
     customers: "Customers",
     callbackRequests: "Callback Requests",
     articles: "Articles",
+    websiteSettings: "Website Settings",
     seoPerformance: "SEO & Performance",
     manageArticles: "Manage articles",
     manageCallbackRequests: "Manage callback requests",
@@ -150,6 +157,7 @@ const translations = {
     service: "Service",
     date: "Scheduled date",
     address: "Address",
+    phoneNumber: "Phone number",
     status: "Status",
     actions: "Actions",
     confirm: "Confirm",
@@ -198,6 +206,7 @@ const translations = {
     customers: "العملاء",
     callbackRequests: "\u0637\u0644\u0628\u0627\u062a \u0645\u0639\u0627\u0648\u062f\u0629 \u0627\u0644\u0627\u062a\u0635\u0627\u0644",
     articles: "\u0627\u0644\u0645\u0642\u0627\u0644\u0627\u062a",
+    websiteSettings: "إعدادات الموقع",
     seoPerformance: "SEO \u0648\u0627\u0644\u0623\u062f\u0627\u0621",
     manageArticles: "\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0645\u0642\u0627\u0644\u0627\u062a",
     manageCallbackRequests: "\u0625\u062f\u0627\u0631\u0629 \u0637\u0644\u0628\u0627\u062a \u0645\u0639\u0627\u0648\u062f\u0629 \u0627\u0644\u0627\u062a\u0635\u0627\u0644",
@@ -243,6 +252,7 @@ const translations = {
     service: "الخدمة",
     date: "موعد الحجز",
     address: "العنوان",
+    phoneNumber: "رقم الهاتف",
     status: "الحالة",
     actions: "الإجراءات",
     confirm: "تأكيد",
@@ -298,10 +308,10 @@ export default function AdminDashboardPage() {
   const [callbackRequests, setCallbackRequests] = useState<CallbackRequestResponse[]>([]);
   const [callbackLoading, setCallbackLoading] = useState(false);
   const [callbackUpdatingId, setCallbackUpdatingId] = useState<string | null>(null);
+  const [expandedCallbackId, setExpandedCallbackId] = useState<string | null>(null);
   const [customerSearch, setCustomerSearch] = useState("");
   const [expandedCustomerId, setExpandedCustomerId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [filter, setFilter] = useState<BookingFilter>("all");
@@ -309,10 +319,10 @@ export default function AdminDashboardPage() {
   const [editingService, setEditingService] = useState<ServiceResponse | null>(null);
   const [showServiceForm, setShowServiceForm] = useState(false);
   const [serviceForm, setServiceForm] = useState<SaveServiceRequest>(createEmptyServiceForm());
+  const [serviceImageUploading, setServiceImageUploading] = useState(false);
 
-  const loadDashboard = useCallback(async (refresh = false) => {
-    if (refresh) setRefreshing(true);
-    else setLoading(true);
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
 
     try {
       const [bookingData, serviceData, customerData] = await Promise.all([
@@ -328,7 +338,6 @@ export default function AdminDashboardPage() {
       setError(err instanceof Error ? err.message : t.error);
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, [t.error]);
 
@@ -400,6 +409,7 @@ export default function AdminDashboardPage() {
         booking.city,
         booking.district,
         booking.street,
+        booking.phoneNumber,
         booking.status,
       ].join(" ").toLowerCase();
 
@@ -490,7 +500,7 @@ export default function AdminDashboardPage() {
     try {
       await updateBookingStatus(id, action);
       setNotice(t.bookingUpdated);
-      await loadDashboard(true);
+      await loadDashboard();
     } catch (err) {
       setError(err instanceof Error ? err.message : t.error);
     }
@@ -517,6 +527,7 @@ export default function AdminDashboardPage() {
       nameAr: service.nameAr ?? "",
       descriptionAr: service.descriptionAr ?? "",
       pointsAr: [...(service.pointsAr ?? [])],
+      imageUrl: service.imageUrl ?? null,
       details: {
         ...emptyForm.details,
         ...(service.details ?? {}),
@@ -539,6 +550,34 @@ export default function AdminDashboardPage() {
     value: SaveServiceRequest[K]
   ) {
     setServiceForm((current) => ({ ...current, [field]: value }));
+  }
+
+  async function handleServiceImageUpload(file: File) {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Choose a JPEG, PNG, or WebP image.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("The image must be 5 MB or smaller.");
+      return;
+    }
+
+    setServiceImageUploading(true);
+    setError("");
+    setNotice("");
+
+    try {
+      const imageUrl = await uploadServiceImage(file);
+      updateServiceField("imageUrl", imageUrl);
+      setNotice("Service image uploaded successfully.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.error);
+    } finally {
+      setServiceImageUploading(false);
+    }
   }
 
   function updateDetailsField<K extends keyof SaveServiceRequest["details"]>(
@@ -606,7 +645,7 @@ export default function AdminDashboardPage() {
           ? "تم حذف الخدمة بنجاح."
           : "Service deleted successfully."
       );
-      await loadDashboard(true);
+      await loadDashboard();
     } catch (err) {
       setError(err instanceof Error ? err.message : t.error);
     }
@@ -629,7 +668,7 @@ export default function AdminDashboardPage() {
 
       setShowServiceForm(false);
       setEditingService(null);
-      await loadDashboard(true);
+      await loadDashboard();
     } catch (err) {
       setError(err instanceof Error ? err.message : t.error);
     } finally {
@@ -682,7 +721,7 @@ export default function AdminDashboardPage() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <Link to="/" className="admin-brand">
-          <span className="admin-brand-icon"><Activity size={23} /></span>
+          <span className="admin-brand-icon"><img src="/care-plus-logo.png" alt="Care Plus" /></span>
           <span><strong>CARE PLUS</strong><small>{t.dashboard}</small></span>
         </Link>
 
@@ -710,6 +749,9 @@ export default function AdminDashboardPage() {
           <button className={activeTab === "articles" ? "active" : ""} onClick={() => setActiveTab("articles")}>
             <BookOpen size={18} /> {t.articles}
           </button>
+          <button className={activeTab === "settings" ? "active" : ""} onClick={() => setActiveTab("settings")}>
+            <Settings size={18} /> {t.websiteSettings}
+          </button>
           <button className={activeTab === "seo" ? "active" : ""} onClick={() => setActiveTab("seo")}>
             <Activity size={18} /> {t.seoPerformance}
           </button>
@@ -725,7 +767,7 @@ export default function AdminDashboardPage() {
         <header className="admin-topbar">
           <div>
             <span className="admin-eyebrow">CARE PLUS / ADMIN</span>
-            <h1>{activeTab === "overview" ? t.overview : activeTab === "bookings" ? t.manageBookings : activeTab === "services" ? t.serviceManagement : activeTab === "customers" ? t.manageCustomers : activeTab === "callbackRequests" ? t.manageCallbackRequests : activeTab === "articles" ? t.manageArticles : t.seoPerformance}</h1>
+            <h1>{activeTab === "overview" ? t.overview : activeTab === "bookings" ? t.manageBookings : activeTab === "services" ? t.serviceManagement : activeTab === "customers" ? t.manageCustomers : activeTab === "callbackRequests" ? t.manageCallbackRequests : activeTab === "articles" ? t.manageArticles : activeTab === "settings" ? t.websiteSettings : t.seoPerformance}</h1>
             <p>{t.subtitle}</p>
           </div>
 
@@ -737,10 +779,6 @@ export default function AdminDashboardPage() {
               <span>{auth?.firstName?.charAt(0)?.toUpperCase() ?? "A"}</span>
               <div><strong>{auth?.firstName} {auth?.lastName}</strong><small>Administrator</small></div>
             </div>
-            <button className="admin-refresh" onClick={() => void loadDashboard(true)} disabled={refreshing}>
-              <RefreshCw size={16} className={refreshing ? "refresh-spinning" : ""} />
-              {t.refresh}
-            </button>
           </div>
         </header>
 
@@ -811,7 +849,7 @@ export default function AdminDashboardPage() {
                             <tr key={booking.id}>
                               <td><strong>{serviceName(booking.serviceId)}</strong><small>{booking.customerId.slice(0, 8)}...</small></td>
                               <td>{dateLabel(booking.scheduledAtUtc)}</td>
-                              <td>{booking.city}, {booking.district}</td>
+                              <td>{booking.city}, {booking.district}<small>{t.phoneNumber}: {booking.phoneNumber}</small></td>
                               <td><span className={`admin-status status-${statusClass(booking.status)}`}>{statusLabel(booking.status)}</span></td>
                             </tr>
                           ))}
@@ -838,26 +876,63 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                {filteredBookings.length === 0 ? <div className="admin-empty">{t.noBookings}</div> : (
-                  <div className="admin-booking-grid">
-                    {filteredBookings.map((booking) => (
-                      <article className="admin-booking-card" key={booking.id}>
-                        <div className="admin-booking-card-top">
-                          <div><span className="admin-eyebrow">{booking.id.slice(0, 8).toUpperCase()}</span><h3>{serviceName(booking.serviceId)}</h3></div>
-                          <span className={`admin-status status-${statusClass(booking.status)}`}>{statusLabel(booking.status)}</span>
-                        </div>
-                        <div className="admin-booking-info">
-                          <div><CalendarDays size={16} /><span>{dateLabel(booking.scheduledAtUtc)}</span></div>
-                          <div><MapPin size={16} /><span>{[booking.street, booking.buildingNumber, booking.apartmentNumber, booking.district, booking.city].filter(Boolean).join(", ")}</span></div>
-                          <div><span className="admin-info-label">{t.customer}</span><span className="admin-customer-id">{booking.customerId}</span></div>
-                          {booking.notes && <div className="admin-booking-notes"><span className="admin-info-label">{isArabic ? "ملاحظات" : "Notes"}</span><p>{booking.notes}</p></div>}
-                        </div>
-                        <div className="admin-booking-actions">{bookingActions(booking)}</div>
-                      </article>
-                    ))}
+                {filteredBookings.length === 0 ? (
+                  <div className="admin-empty">{t.noBookings}</div>
+                ) : (
+                  <div className="admin-compact-table-wrap admin-bookings-table-wrap">
+                    <table className="admin-compact-table admin-bookings-table">
+                      <thead>
+                        <tr>
+                          <th>Booking</th>
+                          <th>{t.customer}</th>
+                          <th>Schedule</th>
+                          <th>Location</th>
+                          <th>Status</th>
+                          <th>{t.actions}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredBookings.map((booking) => (
+                          <tr key={booking.id}>
+                            <td>
+                              <div className="admin-table-primary">
+                                <strong>{serviceName(booking.serviceId)}</strong>
+                                <span>#{booking.id.slice(0, 8).toUpperCase()}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <div className="admin-table-primary">
+                                <strong>{booking.phoneNumber}</strong>
+                                <span className="admin-customer-id">{booking.customerId}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <div className="admin-booking-schedule">
+                                <CalendarDays size={15} />
+                                <span>{dateLabel(booking.scheduledAtUtc)}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <span className="admin-booking-address" title={[booking.street, booking.buildingNumber, booking.apartmentNumber, booking.district, booking.city].filter(Boolean).join(", ")}>
+                                {[booking.street, booking.buildingNumber, booking.apartmentNumber, booking.district, booking.city].filter(Boolean).join(", ") || "—"}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={`admin-status status-${statusClass(booking.status)}`}>
+                                {statusLabel(booking.status)}
+                              </span>
+                            </td>
+                            <td>
+                              <div className="admin-booking-table-actions">
+                                {bookingActions(booking)}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                )}
-              </section>
+                )}              </section>
             )}
 
             {activeTab === "services" && (
@@ -876,197 +951,668 @@ export default function AdminDashboardPage() {
       </button>
     </div>
 
-    <h3>{isArabic ? "المعلومات الأساسية" : "Basic Information"}</h3>
-    <div className="admin-details-grid">
-      <label>{isArabic ? "العنوان" : "Title"}
-        <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.titleAr : serviceForm.title}
-          onChange={(event) => isArabic ? updateServiceField("titleAr", event.target.value) : updateServiceField("title", event.target.value)}
-          maxLength={200} />
+    <h3>Basic Information / المعلومات الأساسية</h3>
+
+    <div className="admin-bilingual-grid">
+      <label>Title (English)
+        <input
+          dir="ltr"
+          value={serviceForm.title}
+          onChange={(event) => updateServiceField("title", event.target.value)}
+          maxLength={200}
+        />
       </label>
-      <label>{isArabic ? "اسم الخدمة" : "Service name"}
-        <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.nameAr : serviceForm.name}
-          onChange={(event) => isArabic ? updateServiceField("nameAr", event.target.value) : updateServiceField("name", event.target.value)}
-          maxLength={150} />
+
+      <label>العنوان (العربية)
+        <input
+          dir="rtl"
+          value={serviceForm.titleAr}
+          onChange={(event) => updateServiceField("titleAr", event.target.value)}
+          maxLength={200}
+        />
       </label>
-      <label>{isArabic ? "الوصف" : "Description"}
-        <textarea dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.descriptionAr : serviceForm.description}
-          onChange={(event) => isArabic ? updateServiceField("descriptionAr", event.target.value) : updateServiceField("description", event.target.value)}
-          maxLength={1000} rows={3} />
+
+      <label>Service name (English)
+        <input
+          dir="ltr"
+          value={serviceForm.name}
+          onChange={(event) => updateServiceField("name", event.target.value)}
+          maxLength={150}
+        />
+      </label>
+
+      <label>اسم الخدمة (العربية)
+        <input
+          dir="rtl"
+          value={serviceForm.nameAr}
+          onChange={(event) => updateServiceField("nameAr", event.target.value)}
+          maxLength={150}
+        />
+      </label>
+
+      <label>Description (English)
+        <textarea
+          dir="ltr"
+          value={serviceForm.description}
+          onChange={(event) => updateServiceField("description", event.target.value)}
+          maxLength={1000}
+          rows={3}
+        />
+      </label>
+
+      <label>الوصف (العربية)
+        <textarea
+          dir="rtl"
+          value={serviceForm.descriptionAr}
+          onChange={(event) => updateServiceField("descriptionAr", event.target.value)}
+          maxLength={1000}
+          rows={3}
+        />
       </label>
     </div>
+<div className="admin-editor-section admin-service-image-editor">
+      <h3>Service image</h3>
+      <label>
+        Upload image (JPEG, PNG, or WebP — max 5 MB)
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={serviceImageUploading}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void handleServiceImageUpload(file);
+            event.target.value = "";
+          }}
+        />
+      </label>
 
+      {serviceImageUploading && (
+        <p role="status">Uploading image...</p>
+      )}
+
+      {serviceForm.imageUrl && (
+        <div className="admin-service-image-preview">
+          <img
+            src={resolveApiUrl(serviceForm.imageUrl)}
+            alt="Service preview"
+          />
+          <button
+            type="button"
+            className="admin-secondary-button"
+            disabled={serviceImageUploading}
+            onClick={() => updateServiceField("imageUrl", null)}
+          >
+            Remove image
+          </button>
+        </div>
+      )}
+    </div>
+    {/* Highlights */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "النقاط الرئيسية" : "Highlights"}</h3>
-      <div className="admin-points-field">
-        {(isArabic ? serviceForm.pointsAr : serviceForm.points).map((point, index) => (
-          <div className="admin-dynamic-row" key={`point-${isArabic ? "ar" : "en"}-${index}`}>
-            <input dir={isArabic ? "rtl" : "ltr"} value={point}
-              onChange={(event) => {
-                if (isArabic) updateServiceField("pointsAr", serviceForm.pointsAr.map((item, i) => i === index ? event.target.value : item));
-                else updateServiceField("points", serviceForm.points.map((item, i) => i === index ? event.target.value : item));
-              }} />
-            <button type="button" className="admin-icon-button" onClick={() => {
-              if (isArabic) updateServiceField("pointsAr", serviceForm.pointsAr.filter((_, i) => i !== index));
-              else updateServiceField("points", serviceForm.points.filter((_, i) => i !== index));
-            }}><X size={16} /></button>
-          </div>
-        ))}
-        <button type="button" className="admin-secondary-button" onClick={() => {
-          if (isArabic) updateServiceField("pointsAr", [...serviceForm.pointsAr, ""]);
-          else updateServiceField("points", [...serviceForm.points, ""]);
-        }}>{isArabic ? "+ إضافة نقطة" : "+ Add point"}</button>
+      <h3>Highlights / النقاط الرئيسية</h3>
+
+      <div className="admin-bilingual-list-grid">
+        <div className="admin-bilingual-list-column">
+          <strong>Highlights (English)</strong>
+
+          {serviceForm.points.map((point, index) => (
+            <div className="admin-dynamic-row" key={`point-en-${index}`}>
+              <input
+                dir="ltr"
+                value={point}
+                onChange={(event) => updateServiceField(
+                  "points",
+                  serviceForm.points.map((item, i) =>
+                    i === index ? event.target.value : item
+                  )
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateServiceField(
+                  "points",
+                  serviceForm.points.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateServiceField("points", [...serviceForm.points, ""])}
+          >
+            + Add English point
+          </button>
+        </div>
+
+        <div className="admin-bilingual-list-column">
+          <strong>النقاط الرئيسية (العربية)</strong>
+
+          {serviceForm.pointsAr.map((point, index) => (
+            <div className="admin-dynamic-row" key={`point-ar-${index}`}>
+              <input
+                dir="rtl"
+                value={point}
+                onChange={(event) => updateServiceField(
+                  "pointsAr",
+                  serviceForm.pointsAr.map((item, i) =>
+                    i === index ? event.target.value : item
+                  )
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateServiceField(
+                  "pointsAr",
+                  serviceForm.pointsAr.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateServiceField("pointsAr", [...serviceForm.pointsAr, ""])}
+          >
+            + إضافة نقطة عربية
+          </button>
+        </div>
       </div>
     </div>
 
+    {/* About This Service */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "عن الخدمة" : "About This Service"}</h3>
-      <div className="admin-details-grid">
-        <label>{isArabic ? "عنوان القسم" : "Section title"}
-          <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.details.aboutTitleAr : serviceForm.details.aboutTitle}
-            onChange={(event) => isArabic ? updateDetailsField("aboutTitleAr", event.target.value) : updateDetailsField("aboutTitle", event.target.value)} />
+      <h3>About This Service / عن الخدمة</h3>
+
+      <div className="admin-bilingual-grid">
+        <label>Section title (English)
+          <input
+            dir="ltr"
+            value={serviceForm.details.aboutTitle}
+            onChange={(event) => updateDetailsField("aboutTitle", event.target.value)}
+          />
         </label>
-        <label>{isArabic ? "المحتوى" : "Content"}
-          <textarea dir={isArabic ? "rtl" : "ltr"} rows={4}
-            value={isArabic ? serviceForm.details.aboutTextAr : serviceForm.details.aboutText}
-            onChange={(event) => isArabic ? updateDetailsField("aboutTextAr", event.target.value) : updateDetailsField("aboutText", event.target.value)} />
+
+        <label>عنوان القسم (العربية)
+          <input
+            dir="rtl"
+            value={serviceForm.details.aboutTitleAr}
+            onChange={(event) => updateDetailsField("aboutTitleAr", event.target.value)}
+          />
+        </label>
+
+        <label>Content (English)
+          <textarea
+            dir="ltr"
+            rows={4}
+            value={serviceForm.details.aboutText}
+            onChange={(event) => updateDetailsField("aboutText", event.target.value)}
+          />
+        </label>
+
+        <label>المحتوى (العربية)
+          <textarea
+            dir="rtl"
+            rows={4}
+            value={serviceForm.details.aboutTextAr}
+            onChange={(event) => updateDetailsField("aboutTextAr", event.target.value)}
+          />
         </label>
       </div>
     </div>
 
+    {/* Audience */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "لمن هذه الخدمة؟" : "Who Is This For?"}</h3>
-      <div className="admin-details-grid">
-        <label>{isArabic ? "عنوان القسم" : "Section title"}
-          <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.details.audienceTitleAr : serviceForm.details.audienceTitle}
-            onChange={(event) => isArabic ? updateDetailsField("audienceTitleAr", event.target.value) : updateDetailsField("audienceTitle", event.target.value)} />
+      <h3>Who Is This For? / لمن هذه الخدمة؟</h3>
+
+      <div className="admin-bilingual-grid">
+        <label>Section title (English)
+          <input
+            dir="ltr"
+            value={serviceForm.details.audienceTitle}
+            onChange={(event) => updateDetailsField("audienceTitle", event.target.value)}
+          />
         </label>
-        <label>{isArabic ? "الوصف" : "Description"}
-          <textarea dir={isArabic ? "rtl" : "ltr"}
-            value={isArabic ? serviceForm.details.audienceDescriptionAr : serviceForm.details.audienceDescription}
-            onChange={(event) => isArabic ? updateDetailsField("audienceDescriptionAr", event.target.value) : updateDetailsField("audienceDescription", event.target.value)} />
+
+        <label>عنوان القسم (العربية)
+          <input
+            dir="rtl"
+            value={serviceForm.details.audienceTitleAr}
+            onChange={(event) => updateDetailsField("audienceTitleAr", event.target.value)}
+          />
+        </label>
+
+        <label>Description (English)
+          <textarea
+            dir="ltr"
+            value={serviceForm.details.audienceDescription}
+            onChange={(event) => updateDetailsField("audienceDescription", event.target.value)}
+          />
+        </label>
+
+        <label>الوصف (العربية)
+          <textarea
+            dir="rtl"
+            value={serviceForm.details.audienceDescriptionAr}
+            onChange={(event) => updateDetailsField("audienceDescriptionAr", event.target.value)}
+          />
         </label>
       </div>
-      <div className="admin-points-field">
-        {(isArabic ? serviceForm.details.audienceItemsAr : serviceForm.details.audienceItems).map((item, index) => (
-          <div className="admin-dynamic-row" key={`audience-${isArabic ? "ar" : "en"}-${index}`}>
-            <input dir={isArabic ? "rtl" : "ltr"} value={item}
-              onChange={(event) => updateDetailsList(isArabic ? "audienceItemsAr" : "audienceItems", index, event.target.value)} />
-            <button type="button" className="admin-icon-button" onClick={() => {
-              if (isArabic) updateDetailsField("audienceItemsAr", serviceForm.details.audienceItemsAr.filter((_, i) => i !== index));
-              else updateDetailsField("audienceItems", serviceForm.details.audienceItems.filter((_, i) => i !== index));
-            }}><X size={16} /></button>
-          </div>
-        ))}
-        <button type="button" className="admin-secondary-button" onClick={() => {
-          if (isArabic) updateDetailsField("audienceItemsAr", [...serviceForm.details.audienceItemsAr, ""]);
-          else updateDetailsField("audienceItems", [...serviceForm.details.audienceItems, ""]);
-        }}>{isArabic ? "+ إضافة عنصر" : "+ Add item"}</button>
+
+      <div className="admin-bilingual-list-grid">
+        <div className="admin-bilingual-list-column">
+          <strong>Audience items (English)</strong>
+
+          {serviceForm.details.audienceItems.map((item, index) => (
+            <div className="admin-dynamic-row" key={`audience-en-${index}`}>
+              <input
+                dir="ltr"
+                value={item}
+                onChange={(event) => updateDetailsList(
+                  "audienceItems",
+                  index,
+                  event.target.value
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateDetailsField(
+                  "audienceItems",
+                  serviceForm.details.audienceItems.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateDetailsField(
+              "audienceItems",
+              [...serviceForm.details.audienceItems, ""]
+            )}
+          >
+            + Add English item
+          </button>
+        </div>
+
+        <div className="admin-bilingual-list-column">
+          <strong>عناصر الفئة المستهدفة (العربية)</strong>
+
+          {serviceForm.details.audienceItemsAr.map((item, index) => (
+            <div className="admin-dynamic-row" key={`audience-ar-${index}`}>
+              <input
+                dir="rtl"
+                value={item}
+                onChange={(event) => updateDetailsList(
+                  "audienceItemsAr",
+                  index,
+                  event.target.value
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateDetailsField(
+                  "audienceItemsAr",
+                  serviceForm.details.audienceItemsAr.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateDetailsField(
+              "audienceItemsAr",
+              [...serviceForm.details.audienceItemsAr, ""]
+            )}
+          >
+            + إضافة عنصر عربي
+          </button>
+        </div>
       </div>
     </div>
 
+    {/* What's Included */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "ماذا تشمل الخدمة؟" : "What's Included"}</h3>
-      <div className="admin-details-grid">
-        <label>{isArabic ? "عنوان القسم" : "Section title"}
-          <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.details.includedTitleAr : serviceForm.details.includedTitle}
-            onChange={(event) => isArabic ? updateDetailsField("includedTitleAr", event.target.value) : updateDetailsField("includedTitle", event.target.value)} />
+      <h3>What's Included / ماذا تشمل الخدمة؟</h3>
+
+      <div className="admin-bilingual-grid">
+        <label>Section title (English)
+          <input
+            dir="ltr"
+            value={serviceForm.details.includedTitle}
+            onChange={(event) => updateDetailsField("includedTitle", event.target.value)}
+          />
         </label>
-        <label>{isArabic ? "الوصف" : "Description"}
-          <textarea dir={isArabic ? "rtl" : "ltr"}
-            value={isArabic ? serviceForm.details.includedDescriptionAr : serviceForm.details.includedDescription}
-            onChange={(event) => isArabic ? updateDetailsField("includedDescriptionAr", event.target.value) : updateDetailsField("includedDescription", event.target.value)} />
+
+        <label>عنوان القسم (العربية)
+          <input
+            dir="rtl"
+            value={serviceForm.details.includedTitleAr}
+            onChange={(event) => updateDetailsField("includedTitleAr", event.target.value)}
+          />
+        </label>
+
+        <label>Description (English)
+          <textarea
+            dir="ltr"
+            value={serviceForm.details.includedDescription}
+            onChange={(event) => updateDetailsField("includedDescription", event.target.value)}
+          />
+        </label>
+
+        <label>الوصف (العربية)
+          <textarea
+            dir="rtl"
+            value={serviceForm.details.includedDescriptionAr}
+            onChange={(event) => updateDetailsField("includedDescriptionAr", event.target.value)}
+          />
         </label>
       </div>
-      <div className="admin-points-field">
-        {(isArabic ? serviceForm.details.includedItemsAr : serviceForm.details.includedItems).map((item, index) => (
-          <div className="admin-dynamic-row" key={`included-${isArabic ? "ar" : "en"}-${index}`}>
-            <input dir={isArabic ? "rtl" : "ltr"} value={item}
-              onChange={(event) => updateDetailsList(isArabic ? "includedItemsAr" : "includedItems", index, event.target.value)} />
-            <button type="button" className="admin-icon-button" onClick={() => {
-              if (isArabic) updateDetailsField("includedItemsAr", serviceForm.details.includedItemsAr.filter((_, i) => i !== index));
-              else updateDetailsField("includedItems", serviceForm.details.includedItems.filter((_, i) => i !== index));
-            }}><X size={16} /></button>
-          </div>
-        ))}
-        <button type="button" className="admin-secondary-button" onClick={() => {
-          if (isArabic) updateDetailsField("includedItemsAr", [...serviceForm.details.includedItemsAr, ""]);
-          else updateDetailsField("includedItems", [...serviceForm.details.includedItems, ""]);
-        }}>{isArabic ? "+ إضافة عنصر" : "+ Add item"}</button>
+
+      <div className="admin-bilingual-list-grid">
+        <div className="admin-bilingual-list-column">
+          <strong>Included items (English)</strong>
+
+          {serviceForm.details.includedItems.map((item, index) => (
+            <div className="admin-dynamic-row" key={`included-en-${index}`}>
+              <input
+                dir="ltr"
+                value={item}
+                onChange={(event) => updateDetailsList(
+                  "includedItems",
+                  index,
+                  event.target.value
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateDetailsField(
+                  "includedItems",
+                  serviceForm.details.includedItems.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateDetailsField(
+              "includedItems",
+              [...serviceForm.details.includedItems, ""]
+            )}
+          >
+            + Add English item
+          </button>
+        </div>
+
+        <div className="admin-bilingual-list-column">
+          <strong>العناصر المشمولة (العربية)</strong>
+
+          {serviceForm.details.includedItemsAr.map((item, index) => (
+            <div className="admin-dynamic-row" key={`included-ar-${index}`}>
+              <input
+                dir="rtl"
+                value={item}
+                onChange={(event) => updateDetailsList(
+                  "includedItemsAr",
+                  index,
+                  event.target.value
+                )}
+              />
+              <button
+                type="button"
+                className="admin-icon-button"
+                onClick={() => updateDetailsField(
+                  "includedItemsAr",
+                  serviceForm.details.includedItemsAr.filter((_, i) => i !== index)
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => updateDetailsField(
+              "includedItemsAr",
+              [...serviceForm.details.includedItemsAr, ""]
+            )}
+          >
+            + إضافة عنصر عربي
+          </button>
+        </div>
       </div>
     </div>
 
+    {/* How It Works */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "خطوات تقديم الخدمة" : "How It Works"}</h3>
-      <div className="admin-details-grid">
-        <label>{isArabic ? "عنوان القسم" : "Section title"}
-          <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.details.processTitleAr : serviceForm.details.processTitle}
-            onChange={(event) => isArabic ? updateDetailsField("processTitleAr", event.target.value) : updateDetailsField("processTitle", event.target.value)} />
+      <h3>How It Works / خطوات تقديم الخدمة</h3>
+
+      <div className="admin-bilingual-grid">
+        <label>Section title (English)
+          <input
+            dir="ltr"
+            value={serviceForm.details.processTitle}
+            onChange={(event) => updateDetailsField("processTitle", event.target.value)}
+          />
         </label>
-        <label>{isArabic ? "الوصف" : "Description"}
-          <textarea dir={isArabic ? "rtl" : "ltr"}
-            value={isArabic ? serviceForm.details.processDescriptionAr : serviceForm.details.processDescription}
-            onChange={(event) => isArabic ? updateDetailsField("processDescriptionAr", event.target.value) : updateDetailsField("processDescription", event.target.value)} />
+
+        <label>عنوان القسم (العربية)
+          <input
+            dir="rtl"
+            value={serviceForm.details.processTitleAr}
+            onChange={(event) => updateDetailsField("processTitleAr", event.target.value)}
+          />
+        </label>
+
+        <label>Description (English)
+          <textarea
+            dir="ltr"
+            value={serviceForm.details.processDescription}
+            onChange={(event) => updateDetailsField("processDescription", event.target.value)}
+          />
+        </label>
+
+        <label>الوصف (العربية)
+          <textarea
+            dir="rtl"
+            value={serviceForm.details.processDescriptionAr}
+            onChange={(event) => updateDetailsField("processDescriptionAr", event.target.value)}
+          />
         </label>
       </div>
+
       {serviceForm.details.steps.map((step, index) => (
         <div className="admin-nested-editor" key={`step-${index}`}>
           <div className="admin-panel-heading">
-            <strong>{isArabic ? `الخطوة ` : `Step ${index + 1}`}</strong>
-            <button type="button" className="admin-icon-button" onClick={() => updateDetailsField("steps", serviceForm.details.steps.filter((_, i) => i !== index))}><X size={16} /></button>
+            <strong>Step {index + 1} / الخطوة {index + 1}</strong>
+
+            <button
+              type="button"
+              className="admin-icon-button"
+              onClick={() => updateDetailsField(
+                "steps",
+                serviceForm.details.steps.filter((_, i) => i !== index)
+              )}
+            >
+              <X size={16} />
+            </button>
           </div>
-          <div className="admin-details-grid">
-            <label>{isArabic ? "العنوان" : "Title"}
-              <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? step.titleAr : step.title}
-                onChange={(event) => isArabic ? updateStep(index, "titleAr", event.target.value) : updateStep(index, "title", event.target.value)} />
+
+          <div className="admin-bilingual-grid">
+            <label>Step title (English)
+              <input
+                dir="ltr"
+                value={step.title}
+                onChange={(event) => updateStep(index, "title", event.target.value)}
+              />
             </label>
-            <label>{isArabic ? "الوصف" : "Description"}
-              <textarea dir={isArabic ? "rtl" : "ltr"} value={isArabic ? step.descriptionAr : step.description}
-                onChange={(event) => isArabic ? updateStep(index, "descriptionAr", event.target.value) : updateStep(index, "description", event.target.value)} />
+
+            <label>عنوان الخطوة (العربية)
+              <input
+                dir="rtl"
+                value={step.titleAr}
+                onChange={(event) => updateStep(index, "titleAr", event.target.value)}
+              />
+            </label>
+
+            <label>Description (English)
+              <textarea
+                dir="ltr"
+                value={step.description}
+                onChange={(event) => updateStep(index, "description", event.target.value)}
+              />
+            </label>
+
+            <label>الوصف (العربية)
+              <textarea
+                dir="rtl"
+                value={step.descriptionAr}
+                onChange={(event) => updateStep(index, "descriptionAr", event.target.value)}
+              />
             </label>
           </div>
         </div>
       ))}
-      <button type="button" className="admin-secondary-button" onClick={() => updateDetailsField("steps", [...serviceForm.details.steps, { title: "", description: "", titleAr: "", descriptionAr: "" }])}>
-        {isArabic ? "+ إضافة خطوة" : "+ Add step"}
+
+      <button
+        type="button"
+        className="admin-secondary-button"
+        onClick={() => updateDetailsField("steps", [
+          ...serviceForm.details.steps,
+          { title: "", description: "", titleAr: "", descriptionAr: "" }
+        ])}
+      >
+        + Add step / إضافة خطوة
       </button>
     </div>
 
+    {/* FAQs */}
     <div className="admin-editor-section">
-      <h3>{isArabic ? "الأسئلة الشائعة" : "Frequently Asked Questions"}</h3>
-      <div className="admin-details-grid">
-        <label>{isArabic ? "عنوان القسم" : "Section title"}
-          <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? serviceForm.details.faqTitleAr : serviceForm.details.faqTitle}
-            onChange={(event) => isArabic ? updateDetailsField("faqTitleAr", event.target.value) : updateDetailsField("faqTitle", event.target.value)} />
+      <h3>Frequently Asked Questions / الأسئلة الشائعة</h3>
+
+      <div className="admin-bilingual-grid">
+        <label>Section title (English)
+          <input
+            dir="ltr"
+            value={serviceForm.details.faqTitle}
+            onChange={(event) => updateDetailsField("faqTitle", event.target.value)}
+          />
         </label>
-        <label>{isArabic ? "الوصف" : "Description"}
-          <textarea dir={isArabic ? "rtl" : "ltr"}
-            value={isArabic ? serviceForm.details.faqDescriptionAr : serviceForm.details.faqDescription}
-            onChange={(event) => isArabic ? updateDetailsField("faqDescriptionAr", event.target.value) : updateDetailsField("faqDescription", event.target.value)} />
+
+        <label>عنوان القسم (العربية)
+          <input
+            dir="rtl"
+            value={serviceForm.details.faqTitleAr}
+            onChange={(event) => updateDetailsField("faqTitleAr", event.target.value)}
+          />
+        </label>
+
+        <label>Description (English)
+          <textarea
+            dir="ltr"
+            value={serviceForm.details.faqDescription}
+            onChange={(event) => updateDetailsField("faqDescription", event.target.value)}
+          />
+        </label>
+
+        <label>الوصف (العربية)
+          <textarea
+            dir="rtl"
+            value={serviceForm.details.faqDescriptionAr}
+            onChange={(event) => updateDetailsField("faqDescriptionAr", event.target.value)}
+          />
         </label>
       </div>
+
       {serviceForm.details.faqs.map((faq, index) => (
         <div className="admin-nested-editor" key={`faq-${index}`}>
           <div className="admin-panel-heading">
-            <strong>{isArabic ? `السؤال ` : `Question ${index + 1}`}</strong>
-            <button type="button" className="admin-icon-button" onClick={() => updateDetailsField("faqs", serviceForm.details.faqs.filter((_, i) => i !== index))}><X size={16} /></button>
+            <strong>Question {index + 1} / السؤال {index + 1}</strong>
+
+            <button
+              type="button"
+              className="admin-icon-button"
+              onClick={() => updateDetailsField(
+                "faqs",
+                serviceForm.details.faqs.filter((_, i) => i !== index)
+              )}
+            >
+              <X size={16} />
+            </button>
           </div>
-          <div className="admin-details-grid">
-            <label>{isArabic ? "السؤال" : "Question"}
-              <input dir={isArabic ? "rtl" : "ltr"} value={isArabic ? faq.questionAr : faq.question}
-                onChange={(event) => isArabic ? updateFaq(index, "questionAr", event.target.value) : updateFaq(index, "question", event.target.value)} />
+
+          <div className="admin-bilingual-grid">
+            <label>Question (English)
+              <input
+                dir="ltr"
+                value={faq.question}
+                onChange={(event) => updateFaq(index, "question", event.target.value)}
+              />
             </label>
-            <label>{isArabic ? "الإجابة" : "Answer"}
-              <textarea dir={isArabic ? "rtl" : "ltr"} value={isArabic ? faq.answerAr : faq.answer}
-                onChange={(event) => isArabic ? updateFaq(index, "answerAr", event.target.value) : updateFaq(index, "answer", event.target.value)} />
+
+            <label>السؤال (العربية)
+              <input
+                dir="rtl"
+                value={faq.questionAr}
+                onChange={(event) => updateFaq(index, "questionAr", event.target.value)}
+              />
+            </label>
+
+            <label>Answer (English)
+              <textarea
+                dir="ltr"
+                value={faq.answer}
+                onChange={(event) => updateFaq(index, "answer", event.target.value)}
+              />
+            </label>
+
+            <label>الإجابة (العربية)
+              <textarea
+                dir="rtl"
+                value={faq.answerAr}
+                onChange={(event) => updateFaq(index, "answerAr", event.target.value)}
+              />
             </label>
           </div>
         </div>
       ))}
-      <button type="button" className="admin-secondary-button" onClick={() => updateDetailsField("faqs", [...serviceForm.details.faqs, { question: "", answer: "", questionAr: "", answerAr: "" }])}>
-        {isArabic ? "+ إضافة سؤال" : "+ Add FAQ"}
+
+      <button
+        type="button"
+        className="admin-secondary-button"
+        onClick={() => updateDetailsField("faqs", [
+          ...serviceForm.details.faqs,
+          { question: "", answer: "", questionAr: "", answerAr: "" }
+        ])}
+      >
+        + Add FAQ / إضافة سؤال
       </button>
     </div>
-    <div className="admin-form-actions">
+<div className="admin-form-actions">
       <button type="button" className="admin-secondary-button" onClick={() => setShowServiceForm(false)}>{t.cancel}</button>
       <button type="submit" className="admin-primary-button">{t.save}</button>
     </div>
@@ -1115,93 +1661,86 @@ export default function AdminDashboardPage() {
                 {filteredCustomers.length === 0 ? (
                   <div className="admin-empty">{t.noCustomers}</div>
                 ) : (
-                  <div className="admin-services-grid">
-                    {filteredCustomers.map((customer) => (
-                      <article className="admin-service-card" key={customer.id}>
-                        <div className="admin-service-card-icon">
-                          <Users size={22} />
-                        </div>
-                        <span className={`admin-status status-${customer.isActive ? "confirmed" : "cancelled"}`}>
-                          {customer.isActive ? t.active : t.inactive}
-                        </span>
-                        <button
-                          className="admin-secondary-button"
-                          onClick={() => void handleCustomerStatus(customer)}
-                        >
-                          {customer.isActive ? t.deactivateCustomer : t.activateCustomer}
-                        </button>
-                        <h3>{customer.firstName} {customer.lastName}</h3>
-                        <p>{customer.email}</p>
+                  <div className="admin-compact-table-wrap">
+                    <table className="admin-compact-table">
+                      <thead>
+                        <tr>
+                          <th>Customer</th>
+                          <th>Status</th>
+                          <th>Bookings</th>
+                          <th>Registered</th>
+                          <th>Details</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      {filteredCustomers.map((customer) => {
+                        const customerBookings = bookings.filter(
+                          (booking) => booking.customerId === customer.id
+                        );
+                        const completedBookings = customerBookings.filter(
+                          (booking) => booking.status.toLowerCase() === "completed"
+                        ).length;
 
-                        <div className="admin-customer-stats">
-                          <div>
-                            <span>{t.totalCustomerBookings}</span>
-                            <strong>{bookings.filter((b) => b.customerId === customer.id).length}</strong>
-                          </div>
-                          <div>
-                            <span>{t.completedCustomerBookings}</span>
-                            <strong>{bookings.filter((b) => b.customerId === customer.id && b.status.toLowerCase() === "completed").length}</strong>
-                          </div>
-                          <div>
-                            <span>{t.cancelledCustomerBookings}</span>
-                            <strong>{bookings.filter((b) => b.customerId === customer.id && b.status.toLowerCase() === "cancelled").length}</strong>
-                          </div>
-                        </div>
-
-                        <button
-                          className="admin-secondary-button"
-                          onClick={() => setExpandedCustomerId(
-                            expandedCustomerId === customer.id ? null : customer.id
-                          )}
-                        >
-                          <CalendarDays size={15} />
-                          {expandedCustomerId === customer.id ? t.hideHistory : t.viewHistory}
-                          ({bookings.filter((booking) => booking.customerId === customer.id).length})
-                        </button>
-
-                        {expandedCustomerId === customer.id && (
-                          <div className="admin-customer-history">
-                            <h4>{t.bookingHistory}</h4>
-                            {bookings
-                              .filter((booking) => booking.customerId === customer.id)
-                              .sort((a, b) => new Date(b.createdAtUtc).getTime() - new Date(a.createdAtUtc).getTime())
-                              .map((booking) => (
-                                <div className="admin-customer-history-item" key={booking.id}>
-                                  <strong>{serviceName(booking.serviceId)}</strong>
-                                  <span className={`admin-status status-${statusClass(booking.status)}`}>
-                                    {statusLabel(booking.status)}
-                                  </span>
-                                  <p>{dateLabel(booking.scheduledAtUtc)}</p>
-                                  <p>{[booking.street, booking.buildingNumber, booking.district, booking.city].filter(Boolean).join(", ")}</p>
+                        return (
+                          <tbody key={customer.id}>
+                            <tr>
+                              <td>
+                                <div className="admin-table-primary">
+                                  <strong>{customer.firstName} {customer.lastName}</strong>
+                                  <span>{customer.email}</span>
                                 </div>
-                              ))}
-                            {bookings.filter((booking) => booking.customerId === customer.id).length === 0 && (
-                              <p>{t.noCustomerBookings}</p>
-                            )}
-                          </div>
-                        )}
-                        <div className="admin-booking-info">
-                          <div>
-                            <span className="admin-info-label">{t.registered}</span>
-                            <span>{dateLabel(customer.createdAtUtc)}</span>
-                          </div>
-                          <div>
-                            <span className="admin-info-label">{t.lastLogin}</span>
-                            <span>{customer.lastLoginAtUtc ? dateLabel(customer.lastLoginAtUtc) : t.never}</span>
-                          </div>
-                          <div>
-                            <span className="admin-info-label">ID</span>
-                            <span className="admin-customer-id">{customer.id}</span>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
+                              </td>
+                              <td>
+                                <span className={`admin-status status-${customer.isActive ? "confirmed" : "cancelled"}`}>
+                                  {customer.isActive ? t.active : t.inactive}
+                                </span>
+                              </td>
+                              <td>
+                                <strong>{customerBookings.length}</strong>
+                                <span className="admin-table-muted">
+                                  {completedBookings} {t.completedCustomerBookings.toLowerCase()}
+                                </span>
+                              </td>
+                              <td>{dateLabel(customer.createdAtUtc)}</td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="admin-table-details"
+                                  onClick={() => setExpandedCustomerId(
+                                    expandedCustomerId === customer.id ? null : customer.id
+                                  )}
+                                >
+                                  <Info size={15} />
+                                  {expandedCustomerId === customer.id ? "Hide details" : "View details"}
+                                </button>
+                              </td>
+                              <td>
+                                <div className="admin-row-menu">
+                                  <button type="button" className="admin-row-menu-trigger"
+                                    aria-label="Customer actions" title="Actions"
+                                    popoverTarget={`customer-actions-${customer.id}`}>
+                                    <MoreVertical size={18} />
+                                  </button>
+                                  <div id={`customer-actions-${customer.id}`} className="admin-row-menu-panel" popover="auto">
+                                    <button type="button" popoverTarget={`customer-actions-${customer.id}`} popoverTargetAction="hide"
+                                      onClick={() => void handleCustomerStatus(customer)}>
+                                      {customer.isActive ? t.deactivateCustomer : t.activateCustomer}
+                                    </button>
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        );
+                      })}
+                    </table>
                   </div>
                 )}
               </section>
             )}
             {activeTab === "articles" && <ArticlesManagement />}
             {activeTab === "seo" && <SEOPerformance isArabic={isArabic} />}
+            {activeTab === "settings" && <WebsiteSettingsManagement isArabic={isArabic} />}
 
             {activeTab === "callbackRequests" && (
               <section className="admin-content">
@@ -1211,18 +1750,6 @@ export default function AdminDashboardPage() {
                     <h2>{t.manageCallbackRequests}</h2>
                     <p>{callbackRequests.length} {t.callbackRequests.toLowerCase()}</p>
                   </div>
-
-                  <button
-                    className="admin-secondary-button"
-                    onClick={() => void loadCallbackRequests()}
-                    disabled={callbackLoading}
-                  >
-                    <RefreshCw
-                      size={16}
-                      className={callbackLoading ? "refresh-spinning" : ""}
-                    />
-                    {t.refresh}
-                  </button>
                 </div>
 
                 {callbackLoading ? (
@@ -1233,100 +1760,170 @@ export default function AdminDashboardPage() {
                 ) : callbackRequests.length === 0 ? (
                   <div className="admin-empty">{t.noCallbackRequests}</div>
                 ) : (
-                  <div className="admin-services-grid">
-                    {callbackRequests.map((request) => (
-                      <article
-                        className="admin-service-card callback-admin-card"
-                        key={request.id}
-                      >
-                        <div className="admin-service-card-icon">
-                          <PhoneCall size={22} />
-                        </div>
-
-                        <span className={`admin-status callback-status-${request.status.toLowerCase()}`}>
-                          {request.status === "New"
-                            ? isArabic ? "\u062c\u062f\u064a\u062f" : "New"
-                            : request.status === "Contacted"
-                              ? isArabic ? "\u062a\u0645 \u0627\u0644\u062a\u0648\u0627\u0635\u0644" : "Contacted"
-                              : isArabic ? "\u0645\u0643\u062a\u0645\u0644" : "Completed"}
-                        </span>
-
-                        <h3>{request.name}</h3>
-
-                        <p>
-                          <strong>{t.callbackPhone}: </strong>
-                          <a href={`tel:${request.mobileNumber}`}>
-                            {request.mobileNumber}
-                          </a>
-                        </p>
-
-                        <div className="callback-admin-details">
-                          <div>
-                            <span className="admin-info-label">
-                              {t.callbackServices}
-                            </span>
-                            <p>{request.servicesNeeded.join(", ")}</p>
-                          </div>
-
-                          <div>
-                            <span className="admin-info-label">
-                              {t.callbackDate}
-                            </span>
-                            <p>
-                              {new Date(request.createdAtUtc).toLocaleString(
-                                isArabic ? "ar-EG" : "en-GB"
-                              )}
-                            </p>
-                          </div>
-
-                          {request.message && (
-                            <div>
-                              <span className="admin-info-label">
-                                {t.callbackMessage}
-                              </span>
-                              <p>{request.message}</p>
-                            </div>
-                          )}
-                        </div>
-
-                        {request.status !== "Completed" && (
-                          <div className="callback-admin-actions">
-                            {request.status === "New" && (
-                              <button
-                                className="admin-secondary-button"
-                                onClick={() =>
-                                  void handleCallbackStatus(request.id, "Contacted")
-                                }
-                                disabled={callbackUpdatingId === request.id}
-                              >
-                                {t.markContacted}
-                              </button>
-                            )}
-
-                            <button
-                              className="admin-primary-button"
-                              onClick={() =>
-                                void handleCallbackStatus(request.id, "Completed")
-                              }
-                              disabled={callbackUpdatingId === request.id}
-                            >
-                              <Check size={15} />
-                              {t.markCompleted}
-                            </button>
-                          </div>
-                        )}
-                      </article>
-                    ))}
-                  </div>
+                  <div className="admin-compact-table-wrap">
+  <table className="admin-compact-table">
+    <thead>
+      <tr>
+        <th>{t.callbackName}</th>
+        <th>{t.callbackPhone}</th>
+        <th>{t.callbackServices}</th>
+        <th>{t.callbackDate}</th>
+        <th>Status</th>
+        <th>Details</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {callbackRequests.map((request) => (
+        <Fragment key={request.id}>
+          <tr key={request.id}>
+            <td><strong>{request.name}</strong></td>
+            <td><a href={`tel:${request.mobileNumber}`}>{request.mobileNumber}</a></td>
+            <td>{request.servicesNeeded.join(", ")}</td>
+            <td>{new Date(request.createdAtUtc).toLocaleDateString(isArabic ? "ar-EG" : "en-GB")}</td>
+            <td>
+              <span className={`admin-status callback-status-${request.status.toLowerCase()}`}>
+                {request.status === "New"
+                  ? isArabic ? "\u062c\u062f\u064a\u062f" : "New"
+                  : request.status === "Contacted"
+                    ? isArabic ? "\u062a\u0645 \u0627\u0644\u062a\u0648\u0627\u0635\u0644" : "Contacted"
+                    : isArabic ? "\u0645\u0643\u062a\u0645\u0644" : "Completed"}
+              </span>
+            </td>
+            <td>
+              <button
+                type="button"
+                className="admin-row-details-button"
+                aria-label="View request details"
+                title="View request details"
+                onClick={() => setExpandedCallbackId(expandedCallbackId === request.id ? null : request.id)}
+              >
+                <Info size={16} />
+              </button>
+            </td>
+            <td>
+              <div className="admin-row-menu">
+                <button type="button" className="admin-row-menu-trigger"
+                  aria-label="Callback request actions" title="Actions"
+                  popoverTarget={`callback-actions-${request.id}`}>
+                  <MoreVertical size={18} />
+                </button>
+                <div id={`callback-actions-${request.id}`} className="admin-row-menu-panel" popover="auto">
+                  {request.status === "New" && (
+                    <button type="button" popoverTarget={`callback-actions-${request.id}`} popoverTargetAction="hide"
+                      disabled={callbackUpdatingId === request.id}
+                      onClick={() => void handleCallbackStatus(request.id, "Contacted")}>
+                      {t.markContacted}
+                    </button>
+                  )}
+                  {request.status !== "Completed" && (
+                    <button type="button" popoverTarget={`callback-actions-${request.id}`} popoverTargetAction="hide"
+                      disabled={callbackUpdatingId === request.id}
+                      onClick={() => void handleCallbackStatus(request.id, "Completed")}>
+                      <Check size={14} /> {t.markCompleted}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </td>
+          </tr>
+        </Fragment>
+      ))}
+    </tbody>
+  </table>
+</div>
                 )}
               </section>
             )}
+          {expandedCustomerId && (() => {
+            const customer = customers.find((item) => item.id === expandedCustomerId);
+            if (!customer) return null;
+            const customerBookings = bookings.filter((booking) => booking.customerId === customer.id);
+            const completedBookings = customerBookings.filter((booking) => booking.status.toLowerCase() === "completed").length;
+            const cancelledBookings = customerBookings.filter((booking) => booking.status.toLowerCase() === "cancelled").length;
+            return (
+              <div className="admin-detail-overlay" onClick={() => setExpandedCustomerId(null)}>
+                <section className="admin-detail-drawer" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+                  <div className="admin-detail-drawer-header">
+                    <div><span className="admin-eyebrow">CUSTOMER PROFILE</span><h2>{customer.firstName} {customer.lastName}</h2><p>{customer.email}</p></div>
+                    <button type="button" className="admin-detail-close" onClick={() => setExpandedCustomerId(null)} aria-label="Close"><X size={19} /></button>
+                  </div>
+                  <div className="admin-detail-drawer-body">
+                    <div className="admin-detail-stat-grid">
+                      <div><span>{t.totalCustomerBookings}</span><strong>{customerBookings.length}</strong></div>
+                      <div><span>{t.completedCustomerBookings}</span><strong>{completedBookings}</strong></div>
+                      <div><span>{t.cancelledCustomerBookings}</span><strong>{cancelledBookings}</strong></div>
+                    </div>
+                    <div className="admin-detail-section">
+                      <h3>Account information</h3>
+                      <div className="admin-detail-field"><span>{t.registered}</span><strong>{dateLabel(customer.createdAtUtc)}</strong></div>
+                      <div className="admin-detail-field"><span>{t.lastLogin}</span><strong>{customer.lastLoginAtUtc ? dateLabel(customer.lastLoginAtUtc) : t.never}</strong></div>
+                      <div className="admin-detail-field"><span>Status</span><strong>{customer.isActive ? t.active : t.inactive}</strong></div>
+                      <div className="admin-detail-field"><span>ID</span><strong>{customer.id}</strong></div>
+                    </div>
+                    <div className="admin-detail-section">
+                      <h3>{t.bookingHistory}</h3>
+                      {customerBookings.length === 0 ? <p>{t.noCustomerBookings}</p> : (
+                        <div className="admin-detail-history">
+                          {[...customerBookings].sort((a, b) => new Date(b.createdAtUtc).getTime() - new Date(a.createdAtUtc).getTime()).map((booking) => (
+                            <article className="admin-detail-history-item" key={booking.id}>
+                              <div className="admin-detail-history-top"><strong>{serviceName(booking.serviceId)}</strong><span className={`admin-status status-${statusClass(booking.status)}`}>{statusLabel(booking.status)}</span></div>
+                              <p>{dateLabel(booking.scheduledAtUtc)}</p>
+                              <p>{[booking.street, booking.buildingNumber, booking.district, booking.city].filter(Boolean).join(", ")}</p>
+                              <p>{t.phoneNumber}: {booking.phoneNumber}</p>
+                            </article>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              </div>
+            );
+          })()}
+
+          {expandedCallbackId && (() => {
+            const request = callbackRequests.find((item) => item.id === expandedCallbackId);
+            if (!request) return null;
+            return (
+              <div className="admin-detail-overlay" onClick={() => setExpandedCallbackId(null)}>
+                <section className="admin-detail-drawer" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+                  <div className="admin-detail-drawer-header">
+                    <div><span className="admin-eyebrow">CALLBACK REQUEST</span><h2>{request.name}</h2><p>{request.mobileNumber}</p></div>
+                    <button type="button" className="admin-detail-close" onClick={() => setExpandedCallbackId(null)} aria-label="Close"><X size={19} /></button>
+                  </div>
+                  <div className="admin-detail-drawer-body">
+                    <div className="admin-detail-section">
+                      <h3>Request information</h3>
+                      <div className="admin-detail-field"><span>{t.callbackDate}</span><strong>{new Date(request.createdAtUtc).toLocaleString(isArabic ? "ar-EG" : "en-GB")}</strong></div>
+                      <div className="admin-detail-field"><span>Status</span><strong>{request.status}</strong></div>
+                      <div className="admin-detail-field"><span>{t.callbackServices}</span><strong>{request.servicesNeeded.join(", ") || "—"}</strong></div>
+                    </div>
+                    <div className="admin-detail-section"><h3>{t.callbackMessage}</h3><p className="admin-detail-message">{request.message || "—"}</p></div>
+                    <div className="admin-detail-drawer-actions">
+                      {request.status === "New" && <button type="button" className="admin-action admin-action-start" disabled={callbackUpdatingId === request.id} onClick={() => void handleCallbackStatus(request.id, "Contacted")}>{t.markContacted}</button>}
+                      {request.status !== "Completed" && <button type="button" className="admin-action admin-action-confirm" disabled={callbackUpdatingId === request.id} onClick={() => void handleCallbackStatus(request.id, "Completed")}><Check size={14} /> {t.markCompleted}</button>}
+                    </div>
+                  </div>
+                </section>
+              </div>
+            );
+          })()}
           </>
         )}
       </main>
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
 
 
 

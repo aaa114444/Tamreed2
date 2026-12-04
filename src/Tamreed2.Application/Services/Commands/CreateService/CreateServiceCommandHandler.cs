@@ -31,7 +31,8 @@ public sealed class CreateServiceCommandHandler
             request.NameAr,
             request.DescriptionAr,
             request.PointsAr,
-            request.Details);
+            request.Details,
+            request.ImageUrl);
 
         await _serviceRepository.AddAsync(service, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

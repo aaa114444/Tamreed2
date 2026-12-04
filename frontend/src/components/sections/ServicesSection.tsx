@@ -1,9 +1,10 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowUpLeft, ArrowUpRight } from "lucide-react";
 
 import { serviceDefinitions } from "../../data/services";
+import { resolveApiUrl } from "../../services/apiClient";
 import { getServices } from "../../services/serviceService";
 import type { ServiceResponse } from "../../types/service";
 
@@ -145,9 +146,13 @@ export default function ServicesSection() {
                 <article className="service-card" key={service.id}>
                   <div className="service-card-image">
                     <img
-                      src={getServiceImage(service.name || service.nameAr || "")}
+                      src={service.imageUrl?.trim() ? resolveApiUrl(service.imageUrl.trim()) : getServiceImage(service.name || service.nameAr || "")}
                       alt={displayName}
                       loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = getServiceImage(service.name || service.nameAr || "");
+                      }}
                     />
                     <span className="service-image-overlay" />
                     <span className="service-image-label">

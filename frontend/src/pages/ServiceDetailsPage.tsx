@@ -16,9 +16,24 @@ import {
 } from "lucide-react";
 
 import { getServices } from "../services/serviceService";
+import { resolveApiUrl } from "../services/apiClient";
 import type { ServiceResponse } from "../types/service";
 
 const PHONE_NUMBER = "+201050058580";
+
+function getServiceFallbackImage(name: string): string {
+  const normalizedName = name.toLowerCase();
+
+  if (normalizedName.includes("physio")) {
+    return "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1000&q=85";
+  }
+
+  if (normalizedName.includes("nursing")) {
+    return "https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1000&q=85";
+  }
+
+  return "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=85";
+}
 
 export default function ServiceDetailsPage() {
   const { id } = useParams();
@@ -29,6 +44,12 @@ export default function ServiceDetailsPage() {
   const [relatedServices, setRelatedServices] = useState<ServiceResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+
+  const serviceImageUrl = service
+    ? service.imageUrl?.trim()
+      ? resolveApiUrl(service.imageUrl.trim())
+      : getServiceFallbackImage(service.name || service.nameAr || "")
+    : "";
 
   useEffect(() => {
     let active = true;
@@ -110,7 +131,7 @@ export default function ServiceDetailsPage() {
     };
 
     const fullTitle = `${pageTitle} | Tamreed`;
-    const imageUrl = `${window.location.origin}/images/tamreed-hero-family.png`;
+    const imageUrl = service.imageUrl?.trim() ? resolveApiUrl(service.imageUrl.trim()) : `${window.location.origin}/images/tamreed-hero-family.png`;
 
     document.title = fullTitle;
 
@@ -317,10 +338,18 @@ export default function ServiceDetailsPage() {
             </div>
           </div>
 
-          <div className="service-hero-art" aria-hidden="true">
+          <div className="service-hero-art">
             <div className="service-art-orbit service-art-orbit-one" />
             <div className="service-art-orbit service-art-orbit-two" />
-            <div className="service-art-main-icon"><Icon size={76} strokeWidth={1.35} /></div>
+            <img
+              className="service-detail-image"
+              src={serviceImageUrl}
+              alt={isArabic ? service.nameAr || service.name : service.name || service.nameAr}
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = getServiceFallbackImage(service.name || service.nameAr || "");
+              }}
+            />
             <div className="service-art-note service-art-note-top">
               <span className="service-art-note-icon"><CheckCircle2 size={18} /></span>
               <span>{isArabic ? "رعاية باهتمام" : "Thoughtful care"}</span>

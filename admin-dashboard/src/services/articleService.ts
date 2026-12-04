@@ -41,3 +41,20 @@ export async function unpublishArticle(id: string): Promise<void> {
     method: "POST",
   });
 }
+
+export async function uploadArticleCoverImage(
+  file: File
+): Promise<string> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const result = await apiRequest<{ imageUrl: string }>(
+    "/api/Uploads/articles",
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+
+  return result.imageUrl;
+}

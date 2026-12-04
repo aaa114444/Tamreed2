@@ -6,6 +6,7 @@ public sealed record CreateBookingRequest(
     string City,
     string District,
     string Street,
+    string PhoneNumber,
     string BuildingNumber,
     string? ApartmentNumber,
     string? Notes

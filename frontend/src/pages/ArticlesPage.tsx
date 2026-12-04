@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+import { resolveApiUrl } from "../services/apiClient";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowUpLeft, ArrowUpRight, BookOpen, CalendarDays } from "lucide-react";
@@ -75,12 +76,12 @@ export default function ArticlesPage() {
             </span>
 
             <h1>
-              {isArabic ? "المقالات والنصائح الصحية" : "Health insights for better living"}
+              {isArabic ? "معلومات صحية لحياة أفضل" : "Health insights for better living"}
             </h1>
 
             <p>
               {isArabic
-                ? "اكتشف مقالات ونصائح تساعدك أنت وعائلتك على الاهتمام بصحتكم."
+                ? "اكتشف مقالات مفيدة ونصائح عملية ومعلومات صحية لك ولعائلتك."
                 : "Explore helpful articles, practical advice, and healthcare insights for you and your family."}
             </p>
           </div>
@@ -90,7 +91,7 @@ export default function ArticlesPage() {
           <div className="container">
             {loading && (
               <div className="articles-state">
-                {isArabic ? "جاري تحميل المقالات..." : "Loading articles..."}
+                {isArabic ? "جارٍ تحميل المقالات..." : "Loading articles..."}
               </div>
             )}
 
@@ -103,7 +104,7 @@ export default function ArticlesPage() {
                 </h2>
                 <p>
                   {isArabic
-                    ? "يرجى المحاولة مرة أخرى لاحقاً."
+                    ? "يرجى المحاولة مرة أخرى لاحقًا."
                     : "Please try again later."}
                 </p>
                 <button
@@ -120,12 +121,12 @@ export default function ArticlesPage() {
                 <BookOpen size={34} />
                 <h2>
                   {isArabic
-                    ? "لا توجد مقالات منشورة حالياً"
+                    ? "لا توجد مقالات منشورة حتى الآن"
                     : "No articles published yet"}
                 </h2>
                 <p>
                   {isArabic
-                    ? "ستظهر المقالات الجديدة هنا قريباً."
+                    ? "ستظهر المقالات الجديدة هنا قريبًا."
                     : "New articles will appear here soon."}
                 </p>
               </div>
@@ -154,7 +155,7 @@ export default function ArticlesPage() {
                       >
                         {article.coverImageUrl ? (
                           <img
-                            src={article.coverImageUrl}
+                            src={resolveApiUrl(article.coverImageUrl)}
                             alt={title}
                             loading="lazy"
                           />

@@ -48,6 +48,15 @@ public sealed class ServiceRepository : IServiceRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Service>> GetAllIncludingInactiveAsync(
+        CancellationToken cancellationToken)
+    {
+        return await _dbContext.Services
+            .AsNoTracking()
+            .OrderBy(service => service.Name)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task AddAsync(
         Service service,
         CancellationToken cancellationToken)

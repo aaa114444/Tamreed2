@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import TopStrip from "../components/layout/TopStrip";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import FloatingContactButtons from "../components/layout/FloatingContactButtons";
@@ -27,6 +28,7 @@ export default function AboutPage() {
 
   return (
     <div className="site-shell about-page">
+      <TopStrip />
       <Header />
 
       <main>
@@ -43,13 +45,9 @@ export default function AboutPage() {
         <section className="section">
           <div className="container about-page-story">
             <div>
-              <span className="eyebrow">{t("aboutPage.storyTitle")}</span>
               <h2>{t("aboutPage.storyTitle")}</h2>
               <p className="section-description">
                 {t("aboutPage.story")}
-              </p>
-              <p className="about-page-draft">
-                {t("aboutPage.draftNotice")}
               </p>
             </div>
 

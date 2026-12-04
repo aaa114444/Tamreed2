@@ -86,10 +86,13 @@ function App() {
         <Route
           path="/services/:id"
           element={
-            <>
+            <div className="site-shell">
+              <TopStrip />
+              <Header />
               <ServiceDetailsPage />
+              <Footer />
               <FloatingContactButtons />
-            </>
+            </div>
           }
         />
 

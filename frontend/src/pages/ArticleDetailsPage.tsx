@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+import { resolveApiUrl } from "../services/apiClient";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
@@ -125,7 +126,7 @@ export default function ArticleDetailsPage() {
       `${window.location.origin}/articles/${encodeURIComponent(article.slug)}`;
 
     const imageUrl = article.coverImageUrl
-      ? new URL(article.coverImageUrl, window.location.origin).href
+      ? resolveApiUrl(article.coverImageUrl)
       : `${window.location.origin}/care-plus-logo.png`;
 
     document.title = title;
@@ -200,7 +201,7 @@ export default function ArticleDetailsPage() {
 
           {loading && (
             <div className="articles-state">
-              {isArabic ? "جاري تحميل المقال..." : "Loading article..."}
+              {isArabic ? "جارٍ تحميل المقال..." : "Loading article..."}
             </div>
           )}
 
@@ -212,11 +213,11 @@ export default function ArticleDetailsPage() {
               </h1>
               <p>
                 {isArabic
-                  ? "قد يكون المقال غير منشور أو لم يعد متاحاً."
+                  ? "قد يكون هذا المقال غير منشور أو لم يعد متاحًا."
                   : "This article may be unpublished or is no longer available."}
               </p>
               <Link to="/articles" className="button button-dark">
-                {isArabic ? "عرض جميع المقالات" : "Browse articles"}
+                {isArabic ? "تصفح المقالات" : "Browse articles"}
               </Link>
             </div>
           )}
@@ -225,12 +226,12 @@ export default function ArticleDetailsPage() {
             <div className="articles-state articles-error">
               <h1>
                 {isArabic
-                  ? "تعذر تحميل المقال"
+                  ? "تعذر تحميل هذا المقال"
                   : "Unable to load this article"}
               </h1>
               <p>
                 {isArabic
-                  ? "يرجى المحاولة مرة أخرى لاحقاً."
+                  ? "يرجى المحاولة مرة أخرى لاحقًا."
                   : "Please try again later."}
               </p>
               <Link to="/articles" className="button button-dark">
@@ -269,7 +270,7 @@ export default function ArticleDetailsPage() {
 
               {article.coverImageUrl && (
                 <div className="article-detail-cover">
-                  <img src={article.coverImageUrl} alt={title} />
+                  <img src={resolveApiUrl(article.coverImageUrl)} alt={title} />
 
                   <span className="article-image-watermark">
                     <img src="/care-plus-logo.png" alt="Care Plus" />
@@ -287,7 +288,7 @@ export default function ArticleDetailsPage() {
                 <Link to="/articles" className="article-read-more">
                   {backArrow}
                   {isArabic
-                    ? "المزيد من المقالات"
+                    ? "اكتشف المزيد من المقالات"
                     : "Explore more articles"}
                 </Link>
               </div>

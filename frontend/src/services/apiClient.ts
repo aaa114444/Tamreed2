@@ -76,3 +76,11 @@ export async function apiRequest<T>(
 
   return data as T;
 }
+
+
+export function resolveApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+
+  const baseUrl = API_BASE_URL || window.location.origin;
+  return new URL(path.replace(/^\/+/, ""), `${baseUrl}/`).toString();
+}

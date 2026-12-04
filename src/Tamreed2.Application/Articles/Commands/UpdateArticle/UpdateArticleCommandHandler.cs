@@ -46,7 +46,9 @@ public sealed class UpdateArticleCommandHandler
             request.SeoTitle,
             request.SeoTitleAr,
             request.SeoDescription,
-            request.SeoDescriptionAr);
+            request.SeoDescriptionAr,
+            request.FocusKeyword,
+            request.FocusKeywordAr);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return true;

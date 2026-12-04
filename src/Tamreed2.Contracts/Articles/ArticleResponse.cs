@@ -14,6 +14,8 @@ public sealed record ArticleResponse(
     string SeoTitleAr,
     string SeoDescription,
     string SeoDescriptionAr,
+    string FocusKeyword,
+    string FocusKeywordAr,
     string Status,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc,

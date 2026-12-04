@@ -1,9 +1,10 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Tamreed2.Domain.Articles;
 using Tamreed2.Domain.Bookings;
 using Tamreed2.Domain.CallbackRequests;
 using Tamreed2.Domain.Services;
 using Tamreed2.Domain.Users;
+using Tamreed2.Domain.WebsiteSettings;
 
 namespace Tamreed2.Infrastructure.Persistence;
 
@@ -25,6 +26,8 @@ public sealed class Tamreed2DbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<WebsiteSettings> WebsiteSettings => Set<WebsiteSettings>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -33,4 +36,5 @@ public sealed class Tamreed2DbContext : DbContext
             typeof(Tamreed2DbContext).Assembly);
     }
 }
+
 

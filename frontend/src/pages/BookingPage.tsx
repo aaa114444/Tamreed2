@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, HeartPulse } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -36,6 +36,7 @@ export default function BookingPage() {
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
   const [street, setStreet] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [buildingNumber, setBuildingNumber] = useState("");
   const [apartmentNumber, setApartmentNumber] = useState("");
   const [notes, setNotes] = useState("");
@@ -97,7 +98,7 @@ export default function BookingPage() {
     setSuccess(false);
 
     if (!serviceId || !date || !time || !city.trim() ||
-        !district.trim() || !street.trim() || !buildingNumber.trim()) {
+        !district.trim() || !street.trim() || !buildingNumber.trim() || !phoneNumber.trim()) {
       setError(t("booking.required"));
       return;
     }
@@ -120,6 +121,7 @@ export default function BookingPage() {
       city: city.trim(),
       district: district.trim(),
       street: street.trim(),
+      phoneNumber: phoneNumber.trim(),
       buildingNumber: buildingNumber.trim(),
       apartmentNumber: apartmentNumber.trim() || null,
       notes: notes.trim() || null,
@@ -234,6 +236,18 @@ export default function BookingPage() {
               </div>
 
               <div className="auth-field">
+                <div className="auth-field">
+                  <label htmlFor="booking-phone">{t("booking.phoneNumber")}</label>
+                  <input
+                    id="booking-phone"
+                    type="tel"
+                    value={phoneNumber}
+                    onChange={(event) => setPhoneNumber(event.target.value)}
+                    maxLength={30}
+                    autoComplete="tel"
+                    required
+                  />
+                </div>
                 <label htmlFor="booking-city">{t("booking.city")}</label>
                 <input
                   id="booking-city"

@@ -21,6 +21,8 @@ internal static class ArticleResponseMapper
             article.SeoTitleAr,
             article.SeoDescription,
             article.SeoDescriptionAr,
+            article.FocusKeyword,
+            article.FocusKeywordAr,
             article.Status.ToString(),
             article.CreatedAtUtc,
             article.UpdatedAtUtc,

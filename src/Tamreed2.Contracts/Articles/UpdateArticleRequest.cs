@@ -12,5 +12,7 @@ public sealed record UpdateArticleRequest(
     string? SeoTitle,
     string? SeoTitleAr,
     string? SeoDescription,
-    string? SeoDescriptionAr
+    string? SeoDescriptionAr,
+    string? FocusKeyword,
+    string? FocusKeywordAr
 );

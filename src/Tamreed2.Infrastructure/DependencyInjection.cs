@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Tamreed2.Application.Common.Interfaces;
@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<ICallbackRequestRepository, CallbackRequestRepository>();
         services.AddScoped<IServiceRepository, ServiceRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IWebsiteSettingsRepository, WebsiteSettingsRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // Authentication services
@@ -40,3 +41,4 @@ public static class DependencyInjection
         return services;
     }
 }
+

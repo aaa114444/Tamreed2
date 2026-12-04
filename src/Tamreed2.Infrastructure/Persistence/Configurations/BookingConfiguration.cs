@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Tamreed2.Domain.Bookings;
 
@@ -20,6 +20,10 @@ public sealed class BookingConfiguration
             .IsRequired();
 
         builder.Property(booking => booking.ScheduledAtUtc)
+            .IsRequired();
+
+        builder.Property(booking => booking.PhoneNumber)
+            .HasMaxLength(30)
             .IsRequired();
 
         builder.Property(booking => booking.Notes)

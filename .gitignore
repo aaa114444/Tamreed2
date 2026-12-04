@@ -28,3 +28,5 @@ frontend/dist/
 Thumbs.db
 
 **/appsettings.json
+.vercel
+.env*

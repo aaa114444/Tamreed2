@@ -85,7 +85,8 @@ public class ServicesController : ControllerBase
             request.NameAr,
             request.DescriptionAr,
             request.PointsAr,
-            MapDetails(request.Details));
+            MapDetails(request.Details),
+            request.ImageUrl);
 
         var serviceId = await _sender.Send(command, cancellationToken);
 
@@ -152,7 +153,8 @@ public class ServicesController : ControllerBase
             request.NameAr,
             request.DescriptionAr,
             request.PointsAr,
-            MapDetails(request.Details));
+            MapDetails(request.Details),
+            request.ImageUrl);
 
         var serviceId = await _sender.Send(command, cancellationToken);
 

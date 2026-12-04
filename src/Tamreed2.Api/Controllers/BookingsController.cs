@@ -40,6 +40,7 @@ public sealed class BookingsController : ControllerBase
             request.City,
             request.District,
             request.Street,
+            request.PhoneNumber,
             request.BuildingNumber,
             request.ApartmentNumber,
             request.Notes);

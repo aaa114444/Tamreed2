@@ -9,5 +9,6 @@ public sealed record CreateServiceRequest(
     string NameAr,
     string DescriptionAr,
     IReadOnlyList<string> PointsAr,
-    ServiceDetailsContentRequest Details
+    ServiceDetailsContentRequest Details,
+    string? ImageUrl = null
 );

@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getPublicWebsiteSettings } from "../../services/websiteSettingsService";
+import { resolveApiUrl } from "../../services/apiClient";
 import {
   ArrowUpLeft,
   ArrowUpRight,
@@ -12,6 +15,14 @@ import {
 
 export default function HeroSection() {
   const { t, i18n } = useTranslation();
+  const [heroImageUrl, setHeroImageUrl] = useState("/images/tamreed-hero-family.png");
+  useEffect(() => {
+    let active = true;
+    getPublicWebsiteSettings().then((settings) => {
+      if (active && settings.homeHeroImageUrl) setHeroImageUrl(resolveApiUrl(settings.homeHeroImageUrl));
+    }).catch(() => { /* Keep the default hero image if settings cannot be loaded. */ });
+    return () => { active = false; };
+  }, []);
   const isArabic = i18n.language === "ar";
   const Arrow = isArabic ? ArrowUpLeft : ArrowUpRight;
 
@@ -63,7 +74,7 @@ export default function HeroSection() {
         <div className="tamreed-hero-art">
           <div className="tamreed-hero-image">
             <img
-              src="/images/tamreed-hero-family.png"
+              src={heroImageUrl}
               alt="Healthcare professional providing compassionate care"
             />
             <div className="tamreed-image-shade" />

@@ -49,6 +49,7 @@ internal static class ServiceResponseMapper
                 details.Faqs.Select(faq => new ServiceFaqContentResponse(
                     faq.Question, faq.Answer, faq.QuestionAr, faq.AnswerAr)).ToList()
             ),
+            service.ImageUrl,
             service.Status.ToString(),
             service.CreatedAtUtc);
     }

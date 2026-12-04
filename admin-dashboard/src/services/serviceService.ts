@@ -1,4 +1,4 @@
-﻿import { apiRequest } from "./apiClient";
+import { apiRequest } from "./apiClient";
 import type {
   ServiceResponse,
   ServiceDetailsContent,
@@ -14,6 +14,7 @@ export interface SaveServiceRequest {
   descriptionAr: string;
   pointsAr: string[];
   details: ServiceDetailsContent;
+  imageUrl: string | null;
 }
 
 export async function getServices(): Promise<ServiceResponse[]> {
@@ -42,6 +43,20 @@ export async function updateService(
   );
 }
 
+export async function uploadServiceImage(file: File): Promise<string> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const result = await apiRequest<{ imageUrl: string }>(
+    "/api/Uploads/services",
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+
+  return result.imageUrl;
+}
 export async function deleteService(id: string): Promise<void> {
   await apiRequest<void>(`/api/Services/${id}`, {
     method: "DELETE",

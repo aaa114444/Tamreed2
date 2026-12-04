@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Tamreed2.Application.Common.Exceptions;
 using Tamreed2.Application.Common.Interfaces;
 using Tamreed2.Domain.Bookings;
@@ -77,6 +77,7 @@ public sealed class CreateBookingCommandHandler
             request.ServiceId,
             request.ScheduledAtUtc,
             address,
+            request.PhoneNumber,
             request.Notes);
 
         await _bookingRepository.AddAsync(

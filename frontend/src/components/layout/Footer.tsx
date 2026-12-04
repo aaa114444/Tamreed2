@@ -1,10 +1,23 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { HeartPulse, ArrowUpRight, ArrowUpLeft } from "lucide-react";
+import {
+  HeartPulse,
+  ArrowUpRight,
+  ArrowUpLeft,
+  Globe,
+  Camera,
+  PlayCircle,
+  Briefcase,
+  Music2,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { getServices } from "../../services/serviceService";
 import type { ServiceResponse } from "../../types/service";
+import {
+  getPublicWebsiteSettings,
+  type PublicWebsiteSettings,
+} from "../../services/websiteSettingsService";
 
 export default function Footer() {
   const { t, i18n } = useTranslation();
@@ -15,6 +28,9 @@ export default function Footer() {
   const [services, setServices] = useState<ServiceResponse[]>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
   const [servicesError, setServicesError] = useState(false);
+
+  const [websiteSettings, setWebsiteSettings] =
+    useState<PublicWebsiteSettings | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -51,6 +67,60 @@ export default function Footer() {
     };
   }, []);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadWebsiteSettings() {
+      try {
+        const settings = await getPublicWebsiteSettings();
+
+        if (isMounted) {
+          setWebsiteSettings(settings);
+        }
+      } catch (error) {
+        console.error("Failed to load footer social links:", error);
+      }
+    }
+
+    loadWebsiteSettings();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const socialLinks = [
+    {
+      name: "Facebook",
+      url: websiteSettings?.facebookUrl,
+      Icon: Globe,
+    },
+    {
+      name: "Instagram",
+      url: websiteSettings?.instagramUrl,
+      Icon: Camera,
+    },
+    {
+      name: "TikTok",
+      url: websiteSettings?.tikTokUrl,
+      Icon: Music2,
+    },
+    {
+      name: "YouTube",
+      url: websiteSettings?.youTubeUrl,
+      Icon: PlayCircle,
+    },
+    {
+      name: "LinkedIn",
+      url: websiteSettings?.linkedInUrl,
+      Icon: Briefcase,
+    },
+  ].filter(
+    (social) =>
+      typeof social.url === "string" &&
+      /^https?:\/\/\S+$/i.test(social.url.trim())
+  );
+
   return (
     <footer className="footer footer-editorial">
       <div className="container">
@@ -73,6 +143,28 @@ export default function Footer() {
               {isArabic ? "تواصل مع فريقنا" : "Get in touch"}
               <Arrow size={16} />
             </a>
+
+            {socialLinks.length > 0 && (
+              <div className="footer-social-section">
+                <h4>{isArabic ? "تابعنا" : "Follow us"}</h4>
+
+                <div className="footer-social-links">
+                  {socialLinks.map(({ name, url, Icon }) => (
+                    <a
+                      key={name}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="footer-social-link"
+                      aria-label={name}
+                      title={name}
+                    >
+                      <Icon size={19} strokeWidth={1.8} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="footer-editorial-column">
